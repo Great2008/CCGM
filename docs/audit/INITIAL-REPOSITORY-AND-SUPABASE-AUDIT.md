@@ -77,3 +77,21 @@ Advisor reports `public.store_email_outbox` has RLS enabled without policies. Th
 - No production secrets have been read or printed.
 - No production deployment has been triggered.
 - No existing feature or content has been deleted.
+
+
+## Additional validation findings (2026-12-29)
+
+### S9 — Membership approval can potentially be self-assigned through the profile update path
+The live `profiles` table has a user-own UPDATE policy. The `guard_profile_update()` trigger protects the `role` and suspension fields, and `lock_email_verified()` protects `email_verified`; neither trigger protects the `approved` field. The client AuthContext's profile update method accepts arbitrary update fields. This means the current protections do not establish that an ordinary user cannot set their own `approved` flag. This is a critical membership-integrity issue to reproduce safely with a dedicated test account and then fix in a database migration by making approval server-controlled. Do not assume the client UI is a security boundary.
+
+### S10 — Current app membership logic is incompatible with the agreed open community model
+The live `is_member()` helper treats `profiles.approved = true` (or certain elevated roles) as membership. Timeline posts, comments and reactions require `is_member()`. This makes the existing community effectively approved-member-only, rather than available to all registered community participants. Do not simply weaken this helper globally: separate public-community participation from verified church membership and protect assembly spaces with distinct policies.
+
+### S11 — Prayer data model has two different request tables
+The live schema contains both `prayers` and `prayer_requests`. The current app's Prayer Wall uses `prayer_requests`, whose read policy is public and insert policy permits anonymous users. The separate `prayers` table is not the table used by that page. Before redesigning prayer, map existing consumers and records, then migrate toward one explicit visibility model without losing historical requests.
+
+### S12 — The existing SECURITY DEFINER census operations include internal checks
+Inspection of selected census function bodies shows that `census_archive_member` and `census_decide_transfer` check the caller's census role and MFA state and validate scope before writes. This illustrates why the advisor's broad SECURITY DEFINER warnings require per-function review rather than blanket revocation. The `role_of(uid)` helper, however, returns a profile role for an arbitrary supplied UUID and should be reviewed for unnecessary public exposure.
+
+### Build pipeline note
+The first development-branch validation run failed during Node setup because the workflow attempted npm caching without a committed lockfile. The workflow has been corrected to install dependencies without the cache option; the next run will validate the actual Vite build and client bundle.
