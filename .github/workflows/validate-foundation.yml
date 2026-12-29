@@ -1,0 +1,39 @@
+name: Validate CCG World foundation
+
+on:
+  push:
+    branches:
+      - "blueprint/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Check for service-role key in built assets
+        run: |
+          if grep -R -n -E "VITE_SUPABASE_SERVICE_KEY|SUPABASE_SERVICE_ROLE_KEY" dist; then
+            echo "Potential privileged key reference found in the client build."
+            exit 1
+          fi
+          echo "No service-role key identifiers found in dist."
