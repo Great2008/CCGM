@@ -5,6 +5,7 @@ import DailyVerseBanner from '../components/DailyVerseBanner'
 const QUICK_LINKS = [
   { to: '/bible', icon: '📖', title: 'Read the Bible', detail: 'Continue in the Word' },
   { to: '/devotional', icon: '🌅', title: 'Daily devotional', detail: 'A moment for reflection' },
+  { to: '/podcast', icon: '🎙️', title: 'A Moment a Day', detail: 'Listen to daily encouragement' },
   { to: '/hymnal', icon: '🎵', title: 'Hymnal', detail: 'Songs and sacred music' },
   { to: '/sabbath-school', icon: '📝', title: 'Sabbath School', detail: 'Study this week’s lesson' },
 ]
