@@ -21,6 +21,7 @@ import MealTicket from './pages/MealTicket'
 import Bible from './pages/Bible'
 import Hymnal from './pages/Hymnal'
 import Devotional from './pages/Devotional'
+import Podcast from './pages/Podcast'
 import Timeline from './pages/Timeline'
 import Live from './pages/Live'
 import PushPrompt from './components/PushPrompt'
@@ -43,6 +44,7 @@ import AppSectionPage from './app/AppSectionPage'
 const WORD_ITEMS = [
   { to: '/bible', icon: '📖', title: 'Holy Bible', detail: 'Read and search the King James Version, including offline.' },
   { to: '/devotional', icon: '🌅', title: 'Daily devotional', detail: 'Daily reflections for a growing life of faith.' },
+  { to: '/podcast', icon: '🎙️', title: 'A Moment a Day', detail: 'A short audio word of faith and encouragement.' },
   { to: '/sabbath-school', icon: '📝', title: 'Sabbath School', detail: 'Study the weekly lesson and related resources.' },
 ]
 
@@ -74,6 +76,7 @@ function AppRoutes() {
         <Route path="bible" element={<Bible />} />
         <Route path="hymnal" element={<Hymnal />} />
         <Route path="devotional" element={<Devotional />} />
+        <Route path="podcast" element={<Podcast />} />
         <Route path="sabbath-school" element={<SabbathSchool />} />
         <Route path="sermons" element={<Sermons />} />
         <Route path="live" element={<Live />} />
@@ -116,6 +119,7 @@ function WebsiteRoutes() {
       <Route path="/bible" element={<Bible />} />
       <Route path="/hymnal" element={<Hymnal />} />
       <Route path="/devotional" element={<Devotional />} />
+      <Route path="/podcast" element={<Podcast />} />
       <Route path="/timeline" element={<Timeline />} />
       <Route path="/live" element={<Live />} />
       <Route path="/sabbath-school" element={<SabbathSchool />} />
