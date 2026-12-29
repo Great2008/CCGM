@@ -1,0 +1,79 @@
+# Initial CCG World Repository and Supabase Audit
+
+**Audit date:** 2026-12-29  
+**Repository:** `Great2008/CCGM`  
+**Branch inspected:** `main`  
+**Commit inspected:** `ca25bea6aafad8d3e25cf651935cde5cc68957ca`  
+**Supabase project:** `CCG World` (`gxetxqlzuipiymdmibpt`)
+
+This is an initial static/configuration audit, not a full penetration test or end-to-end acceptance test. Findings below must be verified and remediated in priority order.
+
+## Repository baseline
+
+- React 18, Vite 5, React Router 6, Supabase JS 2 and Capacitor 6.
+- The same SPA currently serves both public church pages and member/app functions.
+- Routes include Home, Bible, Hymnal, Devotional, Sermons, Sabbath School, Events, Live, Notifications, Timeline, Prayer Wall, Profile, Programme, Meal Ticket, Newsletter, Studio, Find Church, Gallery, About, Contact and other utilities.
+- The current navigation is a long public-site navigation list rather than the agreed five-area app structure.
+- The Bible is bundled as KJV JSON (~5.1 MB) and loaded locally; service worker caches it after first use.
+- Hymnal includes audio playback for items with an audio URL. This is not proof of a complete downloadable Audio Bible.
+- Content sync currently downloads six website JSON snapshots and writes them to localStorage independently. A failed multi-file sync can leave a mixed-generation cache.
+- Service worker is v16 and handles route precache, API cache, Bible cache and push notifications.
+- Current `package.json` has no test/lint/typecheck scripts. The repository tree did not show a package lockfile or a `supabase/migrations` history for the existing platform schema.
+- README describes an older public website architecture and is materially out of date.
+- Studio still calls the former `ccgworld.name.ng` host while canonical app URL/content sync use `ccgworld.org`.
+
+## High-priority security and privacy findings
+
+### S1 — Prayer request visibility is broader than the intended privacy model
+Live RLS policy inspection shows `prayer_requests` has a SELECT policy with `USING (true)` and an INSERT policy for both anon and authenticated users with `WITH CHECK (true)`. Prayer replies are also publicly readable.
+
+This is inconsistent with the agreed prayer visibility options (public/community, assembly-restricted, private). Do not launch new private prayer features on top of this policy. First determine whether the table contains sensitive records, then define and test explicit visibility and retention rules. Avoid destructive edits or bulk changes before data review.
+
+### S2 — Supabase security advisor reports a SECURITY DEFINER view
+The live advisor reports `public.studio_community` as a SECURITY DEFINER view (ERROR). Inspect its definition and consumer access. Prefer a security-invoker view on supported Postgres versions or a protected view/function in a non-exposed schema, with explicit grants and tests.
+
+### S3 — Many SECURITY DEFINER functions are executable by anon/authenticated
+The live advisor reports 23 SECURITY DEFINER functions executable by anon and 39 executable by authenticated users. These include census, role helper and Chronicle-related functions. Some may be intentionally callable and internally guarded; the advisor finding alone does not prove exploitability. Review each function body, argument validation, search_path, grants and RLS interaction. Do not mass-revoke or change function security blindly.
+
+### S4 — Mutable search_path on database functions
+The advisor reports nine functions with mutable search_path. Set a safe fixed search_path (or fully qualify object references) after reviewing function definitions and dependencies.
+
+### S5 — Profile update permissions require trigger/function review
+The profiles table allows users to update their own row. The table contains role, approval, suspension and church-title fields. Verify that database triggers/functions reliably prevent self-promotion, self-verification, suspension bypass and unauthorised changes. Client-side checks are not sufficient.
+
+### S6 — Auth hardening is incomplete
+Supabase advisors report leaked-password protection disabled and insufficient MFA options. Review current auth settings and enable appropriate controls, prioritising administrators and privileged roles. Any change to login/MFA requirements must include a recovery plan and user communication.
+
+### S7 — Store email outbox has RLS enabled but no policies
+Advisor reports `public.store_email_outbox` has RLS enabled without policies. This may be intentionally server-only. Verify grants and service access; do not create broad client policies just to clear the warning.
+
+### S8 — Potentially unsafe service-role client module
+`src/lib/supabaseAdmin.js` reads `VITE_SUPABASE_SERVICE_KEY`. Vite-prefixed variables are browser-build inputs. GitHub code search found no import/use of this module elsewhere in the current repository, so actual bundle exposure is not established. Treat this as a dangerous dormant module: remove it from client code or relocate privileged operations to a server-only API/Edge Function before reuse. Check build artifacts and deployment environment for any previously exposed key; rotate if exposure is confirmed.
+
+## Architecture and data findings
+
+- The live Supabase project has a large existing schema, including profiles, content, events, prayer, timeline/community, notifications, programme, census, Chronicle publishing, inbox and store modules.
+- Every listed public table had RLS enabled at audit time, but RLS being enabled does not prove that its policies are correct.
+- Live database migrations listed through this connection only show the recent store-related migration series. Existing app/platform schema changes are not represented in the repository's visible migration history. This is a source-of-truth and disaster-recovery gap.
+- The database already contains census organisation/member/transfer concepts. Reuse or carefully reconcile them with the agreed organisation model; do not create a second competing membership system without understanding current census semantics and ownership.
+- Chronicle appears to be a separate editorial/publishing subsystem with staff, departments, regions, authors, articles, revisions, editions and audit records. Assess it before designing another publishing engine.
+- Inbox tables and a community Studio view already exist. Private messaging remains deferred in the product plan; preserve existing data and do not expose these capabilities more broadly by default.
+- Store tables already exist in production. Store is not part of this initial app rebuild scope unless separately approved; do not add it to the new navigation or expand it during the foundation phase.
+
+## Immediate remediation / next steps
+
+1. Capture a complete schema, policy, function, trigger, view, storage and auth configuration baseline into version control.
+2. Verify whether the live website and mobile app share this repository and deployment pipeline.
+3. Review prayer-request and profile policies/triggers with safe test identities.
+4. Inspect the SECURITY DEFINER view and functions, prioritising census, profile/role helpers and Chronicle.
+5. Check whether any service-role key was ever present in Vercel build variables or distributed artifacts.
+6. Add automated build, unit, RLS and critical-flow tests before schema redesign.
+7. Establish a Supabase development branch or isolated test project before any database migration.
+8. Implement the new app shell in the development branch while preserving existing route aliases and current production behaviour.
+
+## Explicit non-actions
+
+- No production database schema or data has been modified by this audit.
+- No production secrets have been read or printed.
+- No production deployment has been triggered.
+- No existing feature or content has been deleted.
