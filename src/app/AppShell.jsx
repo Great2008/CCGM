@@ -24,7 +24,7 @@ export default function AppShell() {
           </span>
         </Link>
         <Link to="/notifications" className="ccg-app-notifications" aria-label="Open notifications">
-          <span aria-hidden="true">♧</span>
+          <span aria-hidden="true">🔔</span>
         </Link>
       </header>
 
