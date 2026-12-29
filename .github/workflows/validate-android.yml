@@ -44,6 +44,12 @@ jobs:
             npx cap add android
           fi
 
+      - name: Prepare CCG World icon source
+        run: npm run assets:prepare
+
+      - name: Generate branded Android launcher and splash assets
+        run: npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#00b250' --splashBackgroundColor '#00b250' --logoSplashScale 0.32
+
       - name: Sync Capacitor Android
         run: npx cap sync android
 
