@@ -20,9 +20,9 @@ function formatDate(date) {
 }
 
 function mondayFor(dateString) {
-  const date = new Date(`${dateString}T00:00:00`)
-  const day = date.getDay()
-  date.setDate(date.getDate() + (day === 0 ? -6 : 1 - day))
+  const date = new Date(`${dateString}T12:00:00Z`)
+  const day = date.getUTCDay()
+  date.setUTCDate(date.getUTCDate() + (day === 0 ? -6 : 1 - day))
   return date
 }
 
@@ -34,7 +34,7 @@ function weekLabel(monday) {
   if (weeksAgo === 0) return 'This week'
   if (weeksAgo === 1) return 'Last week'
   const options = { month: 'short', day: 'numeric' }
-  return `Week of ${monday.toLocaleDateString('en-NG', options)} – ${sunday.toLocaleDateString('en-NG', options)}`
+  return `Week of ${monday.toLocaleDateString('en-NG', { ...options, timeZone: 'UTC' })} – ${sunday.toLocaleDateString('en-NG', { ...options, timeZone: 'UTC' })}`
 }
 
 export default function Podcast() {
