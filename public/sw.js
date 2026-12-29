@@ -7,7 +7,7 @@ const PRECACHE = [
   '/', '/bible', '/hymnal', '/devotional',
   '/sermons', '/events', '/about', '/contact',
   '/gallery', '/blog', '/live', '/sabbath-school', '/timeline',
-  '/notifications', '/programme', '/meal-ticket', '/newsletter',
+  '/notifications', '/programme', '/meal-ticket', '/newsletter', '/podcast',
   // Precache the committed brand mark used by the app shell and splash.
   '/logo.png',
   // Precache bundled hero background images — shipped with the app now
@@ -119,8 +119,9 @@ self.addEventListener('fetch', e => {
                            url.pathname.includes('event_registrations') ||
                            url.pathname.includes('meal_checkins')
     const isNewsletters = url.pathname.includes('/newsletters')
+    const isPodcast = url.pathname.includes('/podcast_episodes')
 
-    if (isSabbath || isDevotional || isHymnal || isProgramme || isEvents || isNewsletters) {
+    if (isSabbath || isDevotional || isHymnal || isProgramme || isEvents || isNewsletters || isPodcast) {
       e.respondWith((async () => {
         const apiCache = await caches.open(API_CACHE)
         const cachedRes = await apiCache.match(request.url)
