@@ -14,7 +14,7 @@ function todayInNigeria() {
 
 function formatDate(date) {
   if (!date) return ''
-  return new Date(`${date}T00:00:00`).toLocaleDateString('en-NG', {
+  return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-NG', {
     timeZone: 'Africa/Lagos', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
   })
 }
@@ -28,7 +28,7 @@ function mondayFor(dateString) {
 
 function weekLabel(monday) {
   const sunday = new Date(monday)
-  sunday.setDate(sunday.getDate() + 6)
+  sunday.setUTCDate(sunday.getUTCDate() + 6)
   const thisMonday = mondayFor(todayInNigeria())
   const weeksAgo = Math.round((thisMonday - monday) / (7 * 86400000))
   if (weeksAgo === 0) return 'This week'
