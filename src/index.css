@@ -641,3 +641,35 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
   .ccg-app-quick-card { padding: 13px; }
   .ccg-app-tab { font-size: .6rem; }
 }
+
+/* A Moment a Day — mobile-first audio encouragement library */
+.amad-page { min-height: 100vh; background: var(--off-white); }
+.amad-hero { display: grid; justify-items: center; text-align: center; padding: 54px 20px 42px; color: white; background: linear-gradient(145deg, #082b16 0%, #166534 58%, #16a34a 100%); }
+.amad-eyebrow { color: #fcd34d; font-size: .67rem; font-weight: 900; letter-spacing: .17em; }
+.amad-mic { display: grid; place-items: center; width: 58px; height: 58px; margin: 18px 0 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 18px; background: rgba(255,255,255,.1); font-size: 1.8rem; }
+.amad-hero h1 { margin: 0; color: white; font-family: var(--font-display); font-size: clamp(2rem, 8vw, 3rem); line-height: 1.12; }
+.amad-hero > p { max-width: 440px; margin: 12px auto 0; color: rgba(255,255,255,.84); font-size: .92rem; line-height: 1.65; }
+.amad-hero-note { margin-top: 18px; color: #fcd34d; font-size: .72rem; font-weight: 700; }
+.amad-content { width: 100%; max-width: 720px; margin: 0 auto; padding: 28px 16px 56px; }
+.amad-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.amad-eyebrow-dark { color: var(--brand-mid); }
+.amad-heading h2 { margin-top: 5px; color: var(--text-dark); font-family: var(--font-display); font-size: 1.45rem; }
+.amad-count { color: var(--text-light); font-size: .72rem; white-space: nowrap; }
+.amad-filters { display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 18px; }
+.amad-filters input, .amad-filters select { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid rgba(22,101,52,.18); border-radius: 11px; background: var(--white); color: var(--text-dark); font: inherit; font-size: .84rem; }
+.amad-state { padding: 24px 12px; color: var(--text-light); text-align: center; font-size: .86rem; line-height: 1.6; }
+.amad-error { color: #b91c1c; }
+.amad-episodes { display: grid; gap: 13px; }
+.amad-episode { min-width: 0; padding: 17px; border: 1px solid rgba(22,101,52,.12); border-radius: 16px; background: var(--white); box-shadow: var(--shadow-sm); }
+.amad-episode-today { border-color: rgba(22,163,74,.35); box-shadow: 0 5px 20px rgba(22,101,52,.1); }
+.amad-episode-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.amad-episode-top time { color: var(--text-light); font-size: .72rem; font-weight: 700; }
+.amad-today-pill { padding: 4px 9px; border-radius: 20px; background: var(--gold); color: #392400; font-size: .61rem; font-weight: 900; }
+.amad-episode h3 { margin: 0 0 13px; color: var(--text-dark); font-family: var(--font-display); font-size: 1.1rem; line-height: 1.35; }
+.amad-episode audio { display: block; width: 100%; height: 42px; }
+.amad-audio-pending { padding: 10px 12px; border-radius: 9px; background: #fffbeb; color: #92400e; font-size: .76rem; line-height: 1.5; }
+.amad-episode-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.amad-episode-actions > button:first-child { padding: 7px 0; border: 0; background: transparent; color: var(--brand-mid); font-size: .78rem; font-weight: 800; cursor: pointer; }
+.amad-episode-actions .amad-duration { margin-left: auto; color: var(--text-light); font-size: .7rem; }
+.amad-script { margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(22,101,52,.12); color: var(--text-mid); font-size: .86rem; line-height: 1.8; white-space: pre-wrap; }
+@media (min-width: 560px) { .amad-filters { grid-template-columns: 1.3fr 1fr; } .amad-episode { padding: 20px; } }
