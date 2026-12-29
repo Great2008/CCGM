@@ -1,5 +1,5 @@
-// CCG World Service Worker v16 (mobile) — Full Offline PWA + Push Notifications + API Cache + Bundled BG Images + Bundled Bible
-const CACHE = 'ccgworld-v16'
+// CCG World Service Worker v17 (mobile) — Full Offline PWA + Push Notifications + API Cache + Bundled BG Images + Bundled Bible
+const CACHE = 'ccgworld-v17'
 const API_CACHE = 'ccgworld-api-v5'
 const BG_CACHE = 'ccgworld-bg-v1'  // Hero background images from Unsplash — cache-first, permanent
 
@@ -8,8 +8,8 @@ const PRECACHE = [
   '/sermons', '/events', '/about', '/contact',
   '/gallery', '/blog', '/live', '/sabbath-school', '/timeline',
   '/notifications', '/programme', '/meal-ticket', '/newsletter',
-  // Precache WebP logos for instant display
-  '/logo.webp', '/logo-sm.webp', '/logo-splash.webp',
+  // Precache the committed brand mark used by the app shell and splash.
+  '/logo.png',
   // Precache bundled hero background images — shipped with the app now
   // instead of fetched from Unsplash at runtime, so they're guaranteed
   // available from first launch, even fully offline.
