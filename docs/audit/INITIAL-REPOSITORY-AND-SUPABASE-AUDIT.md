@@ -95,3 +95,16 @@ Inspection of selected census function bodies shows that `census_archive_member`
 
 ### Build pipeline note
 The first development-branch validation run failed during Node setup because the workflow attempted npm caching without a committed lockfile. The workflow has been corrected to install dependencies without the cache option; the next run will validate the actual Vite build and client bundle.
+
+
+## Related offline Bible / Ask Lamp source
+
+A related repository was inspected: `Great2008/lampstand`.
+
+- It contains an existing offline Ask Lamp implementation (`AskLamp.tsx`, `askLampEngine.ts`, `askLampStore.ts`) that searches local Bible text, hymns and an offline dictionary. Conversation history is stored locally in IndexedDB with a localStorage fallback; it is not a cloud chatbot.
+- It contains an Audio Bible player (`Listen.tsx`, `player.ts`, `audioLib.ts`) with recorded chapter playback, device text-to-speech fallback, playback controls and book-level offline downloads.
+- The separate `Great2008/lampstand-audio` repository has 66 published book releases (book-00 through book-65), each with a manifest asset. This is a concrete audio source to reuse, subject to licensing/attribution verification and availability tests.
+- Lampstand currently uses Capacitor 7, while CCGM uses Capacitor 6. Its Bible data model is an array of books/chapters/strings; CCGM's bundled KJV structure is keyed by book IDs with verse objects. Direct component copying will not work without a data adapter.
+- Integration approach: port the feature modules and adapt their interfaces/data contracts; do not merge the two apps wholesale or perform an unplanned Capacitor major upgrade. Preserve local-only Ask Lamp history by default. Add explicit user-controlled export/clear and never send private Ask Lamp conversations to church administrators.
+
+This related source closes the earlier uncertainty about whether Ask Lamp and Audio Bible can be built from scratch: substantial working source already exists, so integration and compatibility work is the sensible route.
