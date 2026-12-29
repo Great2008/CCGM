@@ -108,3 +108,7 @@ A related repository was inspected: `Great2008/lampstand`.
 - Integration approach: port the feature modules and adapt their interfaces/data contracts; do not merge the two apps wholesale or perform an unplanned Capacitor major upgrade. Preserve local-only Ask Lamp history by default. Add explicit user-controlled export/clear and never send private Ask Lamp conversations to church administrators.
 
 This related source closes the earlier uncertainty about whether Ask Lamp and Audio Bible can be built from scratch: substantial working source already exists, so integration and compatibility work is the sensible route.
+
+
+### S13 — Native push registration and server delivery do not currently match
+The native registration path stores an FCM token in `push_subscriptions.endpoint` and uses sentinel values for `p256dh`/`auth`. The only push delivery function found in this repository is a Web Push sender using the `web-push` library and VAPID credentials. No FCM Admin SDK sender or native-token delivery path was found. This strongly suggests Android push delivery is not implemented end-to-end even though registration UI exists. Verify with a real test device and implement a separate authenticated FCM delivery path (or a supported unified provider) before treating native notifications as production-ready.
