@@ -17,7 +17,7 @@ export default function AppShell() {
     <div className="ccg-app-shell">
       <header className="ccg-app-header">
         <Link to="/" className="ccg-app-brand" aria-label="CCG World home">
-          <img src="/logo-sm.webp" alt="" />
+          <img src="/logo.png" alt="" />
           <span>
             <strong>CCG World</strong>
             <small>{displayName ? `Welcome, ${displayName}` : 'Faith. Fellowship. Growth.'}</small>
