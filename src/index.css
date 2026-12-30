@@ -720,3 +720,36 @@ html, body, #root {
 @media (min-width: 700px) {
   .ccg-app-main { padding-right: 0; padding-left: 0; }
 }
+
+
+/* Native Bible reader: let scripture occupy the full app viewport, not a card. */
+.ccg-app-shell .bible-content-area {
+  width: 100%;
+  min-height: calc(100dvh - 64px);
+  padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.ccg-app-shell .bible-content-container {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.ccg-app-shell .bible-reader-grid {
+  width: 100%;
+  gap: 0 !important;
+  padding-top: 0 !important;
+}
+.ccg-app-shell .bible-reader-content {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100dvh - 150px) !important;
+  padding: 26px clamp(20px, 8vw, 68px) 110px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cream) !important;
+}
+@media (max-width: 768px) {
+  .ccg-app-shell .bible-reader-content {
+    padding: 24px 20px 110px !important;
+  }
+}
