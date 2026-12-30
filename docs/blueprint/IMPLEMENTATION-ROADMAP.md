@@ -5,6 +5,14 @@
 **Development branch:** `blueprint/ccg-world-foundation`  
 **Baseline commit:** `ca25bea6aafad8d3e25cf651935cde5cc68957ca`
 
+## Milestone checkpoint — 2026-12-30
+
+- Phase 1 app foundation is implemented on the development branch; the draft pull request remains unmerged.
+- Phase 0 repository and live Supabase read-only audit has been refreshed. See [the audit record](../audit/INITIAL-REPOSITORY-AND-SUPABASE-AUDIT.md).
+- Confirmed policy weaknesses and security-advisor findings are documented. No production changes were made.
+- The live database migration ledger contains only the Store migration series, so a faithful development database cannot yet be assumed from the current migration chain. No Supabase development branch exists.
+- **Next gate:** capture and review a complete schema baseline, then establish an isolated database and test the critical authorization fixes there. Do not expand membership/community scope or merge the draft app PR until the security gate is passed.
+
 ## Product direction
 
 CCG World is being remodelled as two distinct experiences backed by shared services:
