@@ -673,3 +673,50 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .amad-episode-actions .amad-duration { margin-left: auto; color: var(--text-light); font-size: .7rem; }
 .amad-script { margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(22,101,52,.12); color: var(--text-mid); font-size: .86rem; line-height: 1.8; white-space: pre-wrap; }
 @media (min-width: 560px) { .amad-filters { grid-template-columns: 1.3fr 1fr; } .amad-episode { padding: 20px; } }
+
+
+/* Native app: use the entire WebView viewport instead of a narrow website column. */
+html, body, #root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+.ccg-app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 0;
+}
+.ccg-app-header {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: calc(64px + env(safe-area-inset-top, 0px));
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+}
+.ccg-app-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
+}
+.ccg-app-tabbar {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.amad-page {
+  width: 100%;
+  min-height: 100%;
+}
+.amad-hero {
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 700px) {
+  .ccg-app-main { padding-right: 0; padding-left: 0; }
+}
