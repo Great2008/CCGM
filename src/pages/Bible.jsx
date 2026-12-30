@@ -251,7 +251,7 @@ export default function Bible() {
         </div>
       </div>
 
-      <div style={{ background: 'var(--cream)', minHeight: '70vh', padding: '0 5% 60px' }}>
+      <div className="bible-content-area" style={{ background: 'var(--cream)', minHeight: '70vh', padding: '0 5% 60px' }}>
         <div className="container">
 
           {tab === 'read' && (
@@ -317,7 +317,7 @@ export default function Bible() {
                 </div>
               </div>
 
-              <div style={{ background: 'var(--white, white)', borderRadius: 14, boxShadow: 'var(--shadow-sm)', padding: '32px 36px', minHeight: 500 }}>
+              <div className="bible-reader-content" style={{ background: 'var(--white, white)', borderRadius: 14, boxShadow: 'var(--shadow-sm)', padding: '32px 36px', minHeight: 500 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, paddingBottom: 16, borderBottom: '2px solid var(--green-pale)' }}>
                   <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--green-deep)', fontSize: '1.5rem', margin: 0 }}>{selBook.name} {selChapter}</h2>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-light)' }}>{verses.length} verses</span>
