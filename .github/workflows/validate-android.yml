@@ -87,10 +87,18 @@ jobs:
           """
           if "signingConfigs {" not in text:
               text = text.replace("    buildTypes {", signing + "    buildTypes {", 1)
-          marker = "        release {"
-          if marker not in text:
-              raise SystemExit("Could not find Android release build type to configure signing")
-          text = text.replace(marker, marker + "\n            signingConfig signingConfigs.release", 1)
+          build_types_marker = "    buildTypes {"
+          if build_types_marker not in text:
+              raise SystemExit("Could not find Android buildTypes block")
+          before, after = text.split(build_types_marker, 1)
+          release_marker = "        release {"
+          if release_marker not in after:
+              raise SystemExit("Could not find release build type")
+          release_prefix, release_suffix = after.split(release_marker, 1)
+          first_block, remaining = release_suffix.split("        }", 1)
+          if "signingConfig signingConfigs.release" not in first_block:
+              first_block = "\n            signingConfig signingConfigs.release" + first_block
+          text = before + build_types_marker + release_prefix + release_marker + first_block + "        }" + remaining
           path.write_text(text)
           PY
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ccg-world-upload.jks" >> "$GITHUB_ENV"
