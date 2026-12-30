@@ -753,3 +753,36 @@ html, body, #root {
     padding: 24px 20px 110px !important;
   }
 }
+
+
+/* Bible reader: remove the website's centered hero/container spacing in the native app. */
+.ccg-app-shell .bible-hero {
+  width: 100%;
+  padding: 24px 0 0 !important;
+}
+.ccg-app-shell .bible-hero > .container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 16px;
+}
+.ccg-app-shell .bible-content-container {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.ccg-app-shell .bible-reader-grid {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.ccg-app-shell .bible-reader-content {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+  .ccg-app-shell .bible-hero {
+    padding-top: 20px !important;
+  }
+  .ccg-app-shell .bible-reader-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
