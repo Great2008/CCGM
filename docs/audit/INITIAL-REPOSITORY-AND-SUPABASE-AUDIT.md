@@ -125,3 +125,56 @@ The app shell and meal-ticket view referenced `/logo-sm.webp` and `/logo.webp`, 
 
 ### S16 — A Moment a Day already has a live content source
 The related `Great2008/CCGM-PWA` site contains the existing A Moment a Day experience at `/podcast`. The CCGM Supabase project also contains `public.podcast_episodes` with episode date, title, script, audio URL, duration, status and published fields, and the public-read policy is limited to published episodes. Existing published episodes and audio files are present in the `podcast-audio` storage bucket. The mobile app follow-up adds a matching listener experience using that same data source rather than duplicating content or creating another table. Episode metadata is added to the service-worker API cache; audio remains streamed from the existing public storage URLs and therefore requires connectivity unless separately downloaded.
+
+
+---
+
+## Live Supabase re-check — 2026-12-30
+
+**Method:** Read-only project metadata, schema catalog, RLS policy catalog, migration history and Supabase security advisor inspection. No table contents, credentials or secret values were queried. No writes were performed.
+
+### Environment and migration baseline
+
+- The connected CCG World project is active and healthy, running PostgreSQL 17.
+- No Supabase development branches currently exist.
+- The remote migration history contains 12 entries, all named for the Store feature. The existing platform schema (profiles, prayer, community, census, Chronicle, etc.) is therefore not represented by a complete replayable migration history in this repository/project migration ledger.
+- A Supabase branch created now would replay only the tracked migrations. It must not be treated as a faithful development copy of the full live schema until the baseline gap is resolved.
+
+### Confirmed live policy findings
+
+The live `pg_policies` catalog confirms:
+
+- `profiles` has an anonymous SELECT policy named `public verify certificate` with an unconditional `true` predicate. This grants row visibility through that policy; actual column exposure also depends on table grants. The certificate-verification use case must be redesigned to return only the minimum public verification fields, rather than granting anonymous reads of the full profile row.
+- `prayer_requests` has an unconditional public SELECT policy and permits INSERT from both anon and authenticated roles.
+- `prayer_replies` has an unconditional public SELECT policy.
+- `profiles: update own` permits a user to update their own row. The inspected `guard_profile_update()` trigger protects role and suspension fields, while `lock_email_verified()` protects email verification. Neither inspected trigger protects the `approved` field. Membership approval must be made server-controlled before membership features are expanded.
+
+These are confirmed policy/trigger design weaknesses, not proof that a particular person's private record has been accessed. Assess existing records and intended workflows before remediation; do not delete or bulk-rewrite records.
+
+### Current advisor snapshot
+
+The Supabase security advisor currently reports:
+
+| Finding | Count / severity |
+| --- | ---: |
+| SECURITY DEFINER view `public.studio_community` | 1 ERROR |
+| SECURITY DEFINER functions executable by anon | 23 WARN |
+| SECURITY DEFINER functions executable by authenticated | 39 WARN |
+| Functions with mutable search_path | 9 WARN |
+| Leaked-password protection disabled | 1 WARN |
+| Insufficient MFA options | 1 WARN |
+| RLS enabled without policy on `store_email_outbox` | 1 INFO |
+| Extension `pg_net` in public schema | 1 WARN |
+
+The function findings require per-function review of function bodies, grants, identity checks, argument validation, search_path and intended callers. They are not a reason to mass-revoke execution. The Store outbox may intentionally be server-only. Authentication hardening must be planned with administrator recovery and rollout in mind.
+
+### Safe next sequence
+
+1. Establish a complete, reviewable schema baseline (tables, types, constraints, indexes, grants, RLS policies, functions, triggers, views, storage configuration and relevant Auth settings) without copying production user data.
+2. Resolve the migration-history mismatch before creating or trusting a development branch. Review any generated baseline carefully; do not blindly apply a generated snapshot to production.
+3. Build an isolated development environment from the verified baseline and add test identities/data.
+4. Reproduce the profile approval, anonymous profile-read and prayer visibility issues using test identities.
+5. Design narrow fixes and automated regression tests for profile privacy, server-controlled approval, prayer visibility, SECURITY DEFINER functions/views and membership/community separation.
+6. Apply and verify remediation only in the isolated environment. Production rollout requires a separately reviewed migration, backup/recovery plan and explicit approval.
+
+**Current milestone status:** live read-only re-check complete; no development database branch created; no production database, Auth settings, data, secrets or deployment changed.
