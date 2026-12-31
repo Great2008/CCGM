@@ -59,3 +59,10 @@ The `roles.sql` file is only 297 bytes and contains role-level statement-timeout
 6. Keep the critical profile privacy and prayer visibility remediation as separately reviewed work; this reconciliation did not change either.
 
 **Production impact:** none. Source recovery and documentation changes were made only on the CCGM development branch. The only production queries were read-only catalog/function-definition comparisons; no SQL DDL or DML was executed against production. No production schema, data, migration ledger, Auth settings, Storage settings, or deployments were changed.
+
+
+## Follow-up: Store privilege review (2026-12-31)
+
+See [STORE-PRIVILEGE-REVIEW.md](./STORE-PRIVILEGE-REVIEW.md) for the detailed read-only comparison of live Store function bodies, effective ACLs, schema usage, RLS and remaining security questions. Key result: live Paystack confirmation ACLs match the service-role-only restrictions already present in source files 0006/0007, but this does not reconstruct the exact unmatched hardening migration. Files 0008/0009 have matching live function bodies and effective grants, although email-confirmation behavior, moderator suspension handling and broad table grants still need review.
+
+A clean-room replay has not been attempted because the available schema dump is post-Store rather than a pre-Store baseline, the exact unmatched migration SQL remains missing, and the current execution environment lacks PostgreSQL/Supabase CLI/container tooling. No production changes were made.
