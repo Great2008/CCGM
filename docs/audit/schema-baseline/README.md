@@ -11,7 +11,7 @@ The `catalog/` directory contains the structural metadata that could be safely a
 
 | File | Contents |
 |---|---|
-| `00-types-sequences.sql` | Two public enums and five public sequences, including known sequence ownership |
+| `00-types-sequences.sql` | Two public enums and three public sequences, including known sequence ownership (reconciled against the recovered dump) |
 | `01-tables-columns.sql` | Column definitions, types, defaults, nullability, identity/generated attributes for all 85 public tables |
 | `02-constraints.sql` | 300 table constraints: primary keys, foreign keys, unique and check constraints |
 | `03-indexes.sql` | 67 standalone public indexes; the other 118 constraint-backed indexes are represented by the constraints file (185 total) |
@@ -31,8 +31,8 @@ These files are **catalog extracts for review**, not a migration and not safe to
 
 The following dependencies or metadata are not yet represented completely:
 
-1. Full function and procedure bodies (54 definitions). These need a source review and secret scan before committing bodies to Git.
-2. Trigger function bodies and their dependencies. Trigger declarations alone cannot recreate the triggers' behaviour.
+1. Function and trigger-function bodies are present in the recovered artifact, but are not committed to this catalog directory. Review all 54 public functions and nine `store_private` functions, including privilege/search_path behaviour and embedded literals, before committing any bodies to Git.
+2. Dependencies outside the dumped schemas, including Supabase-managed objects and any external services invoked by functions. Trigger declarations alone are not sufficient without their function dependencies.
 3. Exact column-level grants, default privileges, schema/database grants, ownership and role attributes.
 4. Complete sequence state/last values and every ownership/dependency edge.
 5. Extension creation/configuration and required Supabase-managed schemas/roles.
@@ -78,9 +78,9 @@ The corresponding SQL files were not found at the expected `supabase/migrations/
 
 ## Next safe gate
 
-1. Obtain a trusted full schema dump through a supported Supabase CLI/pg_dump workflow, with function bodies scanned for hard-coded secrets before any source is committed.
-2. Reconcile the dump with this catalog extract and the 12 migration ledger entries; recover the missing historical migration sources or create a carefully reviewed baseline migration strategy.
-3. Build a disposable isolated database from the reconciled baseline and verify schema object counts and definitions.
+1. **Completed:** obtain and locally restore a trusted schema-only dump; scan both SQL files for configured credential patterns. See `RECOVERY-RECONCILIATION.md`.
+2. **In progress:** reconcile the dump with this catalog extract and the 12 migration ledger entries; recover the missing historical migration sources or create a carefully reviewed baseline migration strategy.
+3. **Completed for the recovered dump:** the workflow restored it to a disposable local Supabase stack and verified the public object counts. A clean-room replay from a Git migration baseline is still outstanding.
 4. Seed only synthetic test identities and fixtures.
 5. Test profile privacy, certificate verification, membership approval, prayer visibility, SECURITY DEFINER functions/views and storage access.
 6. Only then prepare a separately reviewed production remediation plan with backup, rollback and explicit approval.
@@ -123,4 +123,4 @@ The workflow does not write to the production database. It does not upload data 
 - The workflow intentionally does not commit the generated dump automatically. After it succeeds, inspect the artifact, run a stronger repository secret scan, reconcile object counts and definitions against the catalog inventory, then commit only reviewed schema DDL.
 - No production data is copied. Future authorization tests must use synthetic identities and fixtures.
 
-**Execution status:** workflow and scanner are committed, but execution still requires the one-time Actions secret and a manual workflow dispatch. No production database changes have been made.
+**Execution status (2026-12-31):** workflow run [#3](https://github.com/Great2008/CCGM/actions/runs/53047250030) succeeded on `main` at `c5040e88e1b0665983ee5cc1ada9d2b25a649b42`. The artifact was downloaded and reviewed; no production database changes have been made.
