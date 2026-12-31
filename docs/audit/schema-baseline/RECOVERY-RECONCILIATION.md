@@ -1,0 +1,60 @@
+# Schema recovery artifact reconciliation
+
+**Date:** 2026-12-31  
+**Repository:** `Great2008/CCGM`  
+**Development branch:** `blueprint/ccg-world-foundation`  
+**Production project:** CCG World Supabase (`gxetxqlzuipiymdmibpt`)  
+**Workflow:** [Run #3 — successful](https://github.com/Great2008/CCGM/actions/runs/53047250030)  
+**Artifact:** `ccg-world-schema-recovery` (artifact ID `18363727838`)
+
+## Result
+
+The workflow artifact was downloaded and inspected. The schema-only dump restored successfully to the disposable local Supabase stack. Its verification report matches the principal live public-schema counts:
+
+| Object | Recovered dump / restore | Catalog inventory |
+|---|---:|---:|
+| Public tables | 85 | 85 |
+| Public views | 1 | 1 |
+| Public functions | 54 | 54 |
+| Public RLS policies | 217 | 217 |
+| Public non-internal triggers | 15 | 15 |
+| Standalone public indexes | 67 | 67 |
+| Public enum types | 2 | 2 |
+
+The dump also contains nine functions in the `store_private` schema. These are outside the public-schema inventory above and need their own dependency/security review.
+
+## Artifact integrity and scan
+
+The ZIP contained exactly three files:
+
+| File | Size | SHA-256 |
+|---|---:|---|
+| `schema.sql` | 294,720 bytes | `7d16a11714102fda1df56f970e512f2300f13d815ec934539f757bce48326b30` |
+| `roles.sql` | 297 bytes | `25873cec56a2cc6514e204f420231777f85c03da818caa7090cdcdfa89776ecd` |
+| `restore-verification.txt` | 91 bytes | `0078bc4c1f5f63a6f9a44fe4f55ea0d4c08a388743dace1e1d450bf38f880b38` |
+
+The repository's configured scanner patterns were independently run against both SQL files. Both passed with zero findings. Additional checks found no private-key block, credential-bearing PostgreSQL/MySQL/Redis URI, JWT-shaped token, AWS access-key prefix, Supabase secret-key prefix, or configured SQL credential assignment.
+
+This is a useful automated gate, **not proof that the dump contains no secrets**. Function bodies and embedded string literals still require human review before any SQL is committed. The raw dump has therefore **not** been added to Git.
+
+The `roles.sql` file is only 297 bytes and contains role-level statement-timeout settings; it is not a complete export of role definitions, ownership, attributes, grants or default privileges.
+
+## Reconciliation notes
+
+- The recovered dump and local restore agree with the 85 / 1 / 54 / 217 / 15 public object counts.
+- The current live catalog query reports **three** public sequences: `census_audit_logs_id_seq`, `census_change_history_id_seq`, and `census_member_seq`. The earlier catalog snapshot listed five; `chronicle_article_revisions_id_seq` and `chronicle_audit_log_id_seq` are not present in the current live sequence inventory. The catalog snapshot is stale for those two entries and has been corrected.
+- The live database reports nine installed extensions. The schema dump contains eight `CREATE EXTENSION` statements; the omitted ninth is `plpgsql`, already supplied by PostgreSQL. This is expected, not a missing application extension.
+- The dump includes 54 public function definitions and nine `store_private` function definitions, plus the 15 public trigger declarations and one public view.
+- The 12 remote migration ledger entries are all Store-related. Each corresponding file was checked at its expected `supabase/migrations/<version>_<name>.sql` path on the development branch and returned not found. The live schema therefore still cannot be reconstructed from the repository migration history alone.
+- No application rows, Auth users, Storage object contents, or secret values were exported or inspected.
+
+## Decisions and next steps
+
+1. Keep the raw dump as a restricted Actions artifact; do not commit it until the function-body and literal review is complete.
+2. Recover the 12 historical Store migration sources from their original source/backup if possible. Do not fabricate migration contents from the current schema.
+3. Review the nine `store_private` functions and all 54 public functions, prioritising SECURITY DEFINER entry points, search_path, execute grants, and profile/census/Chronicle operations.
+4. Compare the recovered dump against the catalog extracts object-by-object, including grants, defaults, sequence ownership, extensions and managed-schema dependencies.
+5. Prepare a baseline strategy only after the missing migration history is understood. Test it in a fresh disposable local database before any Supabase branch or production action.
+6. Keep the critical profile privacy and prayer visibility remediation as separately reviewed work; this reconciliation did not change either.
+
+**Production impact:** none. This milestone was read-only against production. No production schema, data, Auth settings, Storage settings, or deployments were changed.
