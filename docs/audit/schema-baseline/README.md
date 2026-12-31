@@ -86,3 +86,41 @@ The corresponding SQL files were not found at the expected `supabase/migrations/
 6. Only then prepare a separately reviewed production remediation plan with backup, rollback and explicit approval.
 
 **Production impact:** none. This work only read catalog metadata and committed documentation/inventory files to the development branch.
+
+
+## Supported full-dump recovery workflow
+
+A manually triggered GitHub Actions workflow has been added at `.github/workflows/schema-recovery.yml`. It uses the supported Supabase CLI `supabase db dump` command (which invokes the Supabase-filtered `pg_dump` workflow) rather than trying to reconstruct the database from catalog queries alone.
+
+### One-time repository setup
+
+In the repository's GitHub Settings → Secrets and variables → Actions, create this **repository Actions secret**:
+
+- Name: `CCG_WORLD_SUPABASE_DB_URL`
+- Value: the PostgreSQL connection string copied from the CCG World Supabase Dashboard's **Connect** panel. Prefer the session pooler connection when direct IPv6 connectivity is unavailable.
+
+Do not paste the connection string into chat, commit it, add it as a workflow input, or place it in a normal repository variable. The workflow reads it only as a masked Actions secret.
+
+### Run
+
+Open GitHub → Actions → **Recover and test CCG World schema baseline** → Run workflow, selecting `blueprint/ccg-world-foundation`.
+
+The workflow:
+1. Exports role definitions and a schema-only SQL dump from production. It does not request table data.
+2. Scans both SQL files for common credential patterns and suppresses matched values in logs.
+3. Starts a disposable local Supabase stack using the committed `supabase/config.toml`.
+4. Restores the role and schema DDL into that isolated local database inside one transaction.
+5. Reports counts for public tables, views, functions, policies and triggers.
+6. Uploads the schema dump and verification report as a private-repository Actions artifact with seven-day retention, then stops the local stack.
+
+The workflow does not write to the production database. It does not upload data dumps, auth users, storage objects or application records.
+
+### Limits and security notes
+
+- A clean result from the custom scanner is a useful gate, not a mathematical guarantee that every possible secret has been found. Review the dump before promoting it into source control.
+- The CLI schema dump excludes Supabase-managed schemas such as Auth and Storage. It does not restore Auth provider settings, JWT/API secrets, storage objects, Vault secrets, cron jobs, Edge Functions or external integrations. The six custom Storage object policies captured in the catalog inventory still need to be re-applied to a disposable test stack if storage behaviour is under test.
+- The isolated restore may fail if the project uses an extension or platform-specific object unavailable in the local stack. Treat that failure as a reconciliation finding; do not weaken production or silently drop the object.
+- The workflow intentionally does not commit the generated dump automatically. After it succeeds, inspect the artifact, run a stronger repository secret scan, reconcile object counts and definitions against the catalog inventory, then commit only reviewed schema DDL.
+- No production data is copied. Future authorization tests must use synthetic identities and fixtures.
+
+**Execution status:** workflow and scanner are committed, but execution still requires the one-time Actions secret and a manual workflow dispatch. No production database changes have been made.
