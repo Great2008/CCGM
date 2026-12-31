@@ -134,3 +134,13 @@ A phase is ready to merge only when:
 - Next engineering gate: export and review complete DDL in a controlled environment, build a faithful isolated database, add test users, then implement and regression-test narrow profile verification, server-controlled membership approval, prayer visibility, and view/function privilege fixes. Production changes remain gated on explicit approval and a rollback plan.
 
 **Production impact:** none. This checkpoint used catalog-only reads; no data, policies, grants, Auth settings, storage objects, secrets or deployments were changed.
+
+
+
+
+## Schema baseline consolidation checkpoint — 2026-12-31
+
+- Consolidated a catalog-only baseline under `docs/audit/schema-baseline/`: table/column DDL, constraints, standalone indexes, RLS and policy definitions, triggers, view/type/sequence definitions, table grants, function metadata, storage inventory and extensions.
+- Captured all 85 public table column layouts, 300 constraints, 185 total indexes (67 standalone; 118 constraint-backed), 217 policies across 84 tables, 15 triggers, one view and 54 public functions. No application rows or secrets were exported.
+- This is not a replayable migration. Function bodies, Auth and managed Supabase configuration, full grants/ownership, data-independent external dependencies and other platform metadata remain incomplete. The 12 remote Store migration records have no matching files at the expected migration paths on the dev branch.
+- No database branch was created; no production writes were performed. Next gate is a supported full schema dump, secret scan and reconciliation, followed by a disposable isolated database seeded only with synthetic fixtures. Security remediations remain test-only until that gate passes.
