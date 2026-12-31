@@ -93,3 +93,12 @@ This fallback is not a replacement for the 12 historical files and must not be a
 | Change production schema or migration ledger | Not performed |
 
 **Production impact:** none. This report records findings and a safe execution plan only.
+
+
+## Update — Store function/privilege reconciliation
+
+A read-only follow-up review is recorded in [STORE-PRIVILEGE-REVIEW.md](./STORE-PRIVILEGE-REVIEW.md). The live Paystack private routine and public gateway ACLs match the restrictions already present in recovered files 0006/0007 (service_role only), but the exact SQL for the unmatched `store_paystack_confirmation_hardening` ledger entry is still unavailable. Do not infer its full effects from current ACLs.
+
+The six functions from files 0008/0009 match live definitions and effective execution grants. Additional review flags: guest-order claiming relies on Auth email-confirmation behavior that has not yet been verified; moderator authorization does not consistently consult the profile suspension flag; Store table-level grants to anon/authenticated are broad even though RLS is enabled. No grants or functions were changed.
+
+Clean-room replay remains blocked: the available dump is post-Store, the pre-Store baseline and exact hardening SQL are missing, and this execution environment has no PostgreSQL/Supabase CLI or container runtime. No replay was attempted. Recover the missing provenance and pre-Store baseline before selecting an isolated replay target.
