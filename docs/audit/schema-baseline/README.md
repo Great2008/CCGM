@@ -124,3 +124,10 @@ The workflow does not write to the production database. It does not upload data 
 - No production data is copied. Future authorization tests must use synthetic identities and fixtures.
 
 **Execution status (2026-12-31):** workflow run [#3](https://github.com/Great2008/CCGM/actions/runs/53047250030) succeeded on `main` at `c5040e88e1b0665983ee5cc1ada9d2b25a649b42`. The artifact was downloaded and reviewed; no production database changes have been made.
+
+
+## Recovered Store migration sources
+
+The original 13 Store SQL files have been recovered byte-for-byte from `Great2008/CCGM-PWA` branch `feat/ccg-world-store` and archived in [recovered-store-source](./recovered-store-source/). See [STORE-MIGRATION-SOURCE-RECOVERY.md](./STORE-MIGRATION-SOURCE-RECOVERY.md) for source hashes, static checks, and live-ledger reconciliation.
+
+**Important:** the 13 source files do not map one-to-one to the 12 live migration ledger entries. All six routines in source files 0008/0009 match their live production function bodies, but their migration provenance is absent from the ledger. The ledger's `store_paystack_confirmation_hardening` entry remains unmatched. Do not copy the recovered files into an active migration chain or replay them against production until this discrepancy is resolved and a clean-room replay passes.
