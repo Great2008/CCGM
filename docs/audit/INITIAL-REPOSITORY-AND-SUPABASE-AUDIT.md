@@ -303,3 +303,16 @@ The earlier S14 finding is now conclusively confirmed at both table and column p
 ### Baseline completion status
 
 The catalog inventory is now recorded, but it is **not yet a complete migration baseline**: full table column definitions, defaults, all constraint/index DDL, grants, policy DDL, function bodies, trigger bodies, view options, storage metadata/policies, extension configuration and Auth settings still need a durable export and review. The generated TypeScript types are useful for application typing but are not a substitute for SQL DDL. No Supabase branch was created because the existing migration chain cannot reconstruct this schema. No production changes were made.
+
+
+
+
+## Catalog baseline consolidation — 2026-12-31
+
+A reviewable catalog extraction has now been consolidated under `docs/audit/schema-baseline/`. It captures the 85 public table column definitions, 300 table constraints, 67 standalone indexes (118 additional constraint-backed indexes are represented by the constraints), all 85 RLS enablement flags, 217 public policies across 84 tables, 15 non-internal public triggers, one public view, two enums, five sequences, table-level grants for anon/authenticated/service_role, metadata for all 54 public functions, four storage buckets, six storage policies and nine extensions.
+
+This is a meaningful structural baseline, but not a replayable schema. Function bodies were deliberately not exported into Git because they require secret scanning and security review. Trigger declarations, policies and table DDL depend on functions, roles, extensions and Supabase-managed objects not yet captured. Auth settings, column grants/default privileges, publication/cron/network configuration, storage internals, sequence state, external integrations and data fixtures also remain outstanding. See `docs/audit/schema-baseline/README.md` for exact scope and files.
+
+The 12 remote migration versions are recorded in the baseline README. Their corresponding SQL files were not found at the expected `supabase/migrations/<version>_<name>.sql` paths on the development branch. No Supabase branch was created and no production schema, data, grants, policies, Auth configuration or storage objects were modified.
+
+**Decision:** do not attempt to replay these catalog fragments or create a development branch from the incomplete migration ledger. Next obtain a supported full schema dump, scan function bodies for secrets, reconcile the dump with the catalog extracts, and build/verify an isolated disposable database using synthetic test data only.
