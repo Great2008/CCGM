@@ -45,16 +45,17 @@ The `roles.sql` file is only 297 bytes and contains role-level statement-timeout
 - The current live catalog query reports **three** public sequences: `census_audit_logs_id_seq`, `census_change_history_id_seq`, and `census_member_seq`. The earlier catalog snapshot listed five; `chronicle_article_revisions_id_seq` and `chronicle_audit_log_id_seq` are not present in the current live sequence inventory. The catalog snapshot is stale for those two entries and has been corrected.
 - The live database reports nine installed extensions. The schema dump contains eight `CREATE EXTENSION` statements; the omitted ninth is `plpgsql`, already supplied by PostgreSQL. This is expected, not a missing application extension.
 - The dump includes 54 public function definitions and nine `store_private` function definitions, plus the 15 public trigger declarations and one public view.
-- The 12 remote migration ledger entries are all Store-related. Each corresponding file was checked at its expected `supabase/migrations/<version>_<name>.sql` path on the development branch and returned not found. The live schema therefore still cannot be reconstructed from the repository migration history alone.
+- The original Store source was found in `Great2008/CCGM-PWA` on branch `feat/ccg-world-store`. All 13 SQL files were copied byte-for-byte (Git blob SHA and size match) into [the recovered source archive](./recovered-store-source/). See [STORE-MIGRATION-SOURCE-RECOVERY.md](./STORE-MIGRATION-SOURCE-RECOVERY.md) for the complete inventory and reconciliation.
+- The live migration ledger contains 12 entries: 11 align by name/purpose with source files 0001–0007 and 0010–0013. Source files 0008 (customer order access) and 0009 (entitlement verification) have no corresponding live ledger entries. Conversely, the ledger contains `store_paystack_confirmation_hardening`, which has no direct numbered source-file match. The exact applied SQL for that ledger entry remains unresolved. The recovered schema must therefore be reconciled with both the source files and the live catalog before a fresh migration chain is assembled.
 - No application rows, Auth users, Storage object contents, or secret values were exported or inspected.
 
 ## Decisions and next steps
 
 1. Keep the raw dump as a restricted Actions artifact; do not commit it until the function-body and literal review is complete.
-2. Recover the 12 historical Store migration sources from their original source/backup if possible. Do not fabricate migration contents from the current schema.
+2. Reconcile the 13 recovered Store source files against the 12 live ledger entries, especially the unmatched `store_paystack_confirmation_hardening` entry and the two source-only migrations 0008/0009. Preserve the recovered originals unchanged.
 3. Review the nine `store_private` functions and all 54 public functions, prioritising SECURITY DEFINER entry points, search_path, execute grants, and profile/census/Chronicle operations.
 4. Compare the recovered dump against the catalog extracts object-by-object, including grants, defaults, sequence ownership, extensions and managed-schema dependencies.
-5. Prepare a baseline strategy only after the missing migration history is understood. Test it in a fresh disposable local database before any Supabase branch or production action.
+5. Prepare a baseline strategy only after the source/ledger divergence and pre-Store schema history are understood. Test it in a fresh disposable local database before any Supabase branch or production action.
 6. Keep the critical profile privacy and prayer visibility remediation as separately reviewed work; this reconciliation did not change either.
 
-**Production impact:** none. This milestone was read-only against production. No production schema, data, Auth settings, Storage settings, or deployments were changed.
+**Production impact:** none. Source recovery and documentation changes were made only on the CCGM development branch. No SQL was executed against production. No production schema, data, migration ledger, Auth settings, Storage settings, or deployments were changed.
