@@ -136,3 +136,8 @@ The original 13 Store SQL files have been recovered byte-for-byte from `Great200
 ## Store function and privilege follow-up
 
 The read-only follow-up review is documented in [STORE-PRIVILEGE-REVIEW.md](./STORE-PRIVILEGE-REVIEW.md). It confirms the live Paystack function ACLs match the service-role-only restrictions in recovered files 0006/0007, and confirms live function/grant alignment for files 0008/0009. It also records unresolved questions around the missing hardening migration source, Auth email confirmation, moderator suspension, and broad Store table grants. The migration plan and reconciliation report have been updated. Clean-room replay remains blocked until the pre-Store baseline and exact migration provenance are recovered.
+
+
+## Deployed Store Edge Function review
+
+The deployed checkout, browser-return payment verifier and Paystack webhook were reviewed read-only. Findings and trust-boundary notes are recorded in [STORE-EDGE-FUNCTION-REVIEW.md](./STORE-EDGE-FUNCTION-REVIEW.md). The webhook verifies HMAC-SHA512 and independently verifies the transaction with Paystack; the browser-return verifier independently verifies the transaction before using the service-role-only RPC. The live orders table has a partial unique index on non-null idempotency keys. All three guest-facing functions have JWT gateway verification disabled by design, so rate limiting/abuse monitoring and retry/race tests remain required. No Edge Function was invoked or changed.
