@@ -6,40 +6,24 @@
 **Supabase project:** CCG World production (`gxetxqlzuipiymdmibpt`)  
 **Production access during this milestone:** read-only
 
-## 1. Historical migration source recovery
+## 1. Historical Store migration source recovery
 
-The live Supabase migration ledger was queried again and returned these 12 versions:
+The original Store migration source has now been located in the separate repository `Great2008/CCGM-PWA`, branch `feat/ccg-world-store`, at `store/supabase/migrations/`.
 
-| Version | Migration |
-|---|---|
-| 20261225074410 | ccg_world_store_foundation |
-| 20261225083752 | store_use_existing_ccg_world_roles |
-| 20261225151424 | store_secure_checkout_reservations |
-| 20261225151517 | store_checkout_rpc_gateway |
-| 20261225151655 | store_checkout_reservation_expiry |
-| 20261225153112 | store_paystack_payment_confirmation |
-| 20261225153140 | store_paystack_confirmation_gateway |
-| 20261225153214 | store_paystack_confirmation_hardening |
-| 20261225173253 | store_lazy_checkout_expiry |
-| 20261225185947 | store_email_outbox |
-| 20261225210602 | store_admin_order_fulfilment |
-| 20261225210704 | store_admin_fulfilment_requires_paid_order |
+All 13 files were copied without modification to [the recovered source archive](./recovered-store-source/). Git blob SHA and byte-size comparisons confirm **13/13 exact matches** against the source repository. The source and destination are recorded in [STORE-MIGRATION-SOURCE-RECOVERY.md](./STORE-MIGRATION-SOURCE-RECOVERY.md).
 
-The expected files under `supabase/migrations/<version>_<name>.sql` are absent from the development branch. Repository code search for the four distinctive migration identifiers returned no indexed matches. A search of available repository branches found no branch matching `store`. The accessible recent commit search did not identify the migration source commits.
+The live Supabase ledger still contains 12 entries. Eleven align by name/purpose with files 0001–0007 and 0010–0013. Two source files (`0008_store_customer_order_access.sql` and `0009_store_entitlement_verification.sql`) do not have matching ledger entries. Conversely, the ledger contains `store_paystack_confirmation_hardening`, for which there is no direct numbered source-file match.
 
-**Conclusion:** original SQL sources have not been recovered from the currently accessible repository search/history. This is not proof they do not exist in another repository, a local checkout, a developer's backup, or an unindexed commit.
+This is a genuine source/ledger divergence. Do not assume the two extra migrations were applied to production, and do not assume the hardening migration's contents are identical to any other source file. A name/purpose match alone does not prove the exact SQL body applied to production.
 
-Do not recreate historical files from the present-day schema and pretend they are the originals. Do not mark any migration as applied or alter the remote migration ledger to make the repository appear consistent.
+### Required reconciliation
 
-### Recovery sources still worth checking
-
-1. Any local developer checkout or archived clone that may contain `supabase/migrations/`.
-2. GitHub repositories/forks or branches used when Store was implemented.
-3. Supabase CLI migration files from the machine that originally deployed Store.
-4. CI artifacts or release archives from the Store implementation period.
-5. Developer backups containing the original SQL.
-
-If original files are found, compare their contents and hashes with the live schema and the 12 ledger versions before restoring them to source control.
+1. Compare the hardening migration's live function definitions and grants against files 0006 and 0007 and the source branch history.
+2. Compare the effects of files 0008 and 0009 against the current live catalog and application callers.
+3. Determine whether the two extra files are later source-only additions, whether they were applied outside the migration ledger, or whether the ledger was altered/incomplete.
+4. Preserve the 13 source files exactly as recovered; do not rewrite them to fit the ledger.
+5. After reconciliation, replay a verified chain in a fresh disposable Supabase environment and compare it with the recovered schema.
+6. Only then place verified files in the canonical migration directory or define a fresh-environment baseline strategy. Do not repair or rewrite the production ledger as part of this work.
 
 ## 2. Recovered schema and function review boundary
 
@@ -101,11 +85,11 @@ This fallback is not a replacement for the 12 historical files and must not be a
 | Download and inspect schema-only artifact | Complete |
 | Verify local schema restore | Complete |
 | Reconcile live migration ledger | Complete |
-| Search accessible repository sources for original Store migrations | No source found |
+| Recover original Store migration sources | Complete: 13 exact source files archived; see reconciliation report |
 | Commit raw production SQL/function bodies | Blocked pending security review |
 | Review 41 public SECURITY DEFINER function bodies | Not complete |
 | Review nine `store_private` function bodies | Not complete |
-| Build a clean-room migration chain | Not started; source-history blocker |
+| Reconcile 13 source files against 12 live ledger entries and clean-room replay | In progress; 2 source-only files and 1 unmatched ledger entry require resolution |
 | Change production schema or migration ledger | Not performed |
 
 **Production impact:** none. This report records findings and a safe execution plan only.
