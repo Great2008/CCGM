@@ -12,9 +12,9 @@ The original Store migration source has now been located in the separate reposit
 
 All 13 files were copied without modification to [the recovered source archive](./recovered-store-source/). Git blob SHA and byte-size comparisons confirm **13/13 exact matches** against the source repository. The source and destination are recorded in [STORE-MIGRATION-SOURCE-RECOVERY.md](./STORE-MIGRATION-SOURCE-RECOVERY.md).
 
-The live Supabase ledger still contains 12 entries. Eleven align by name/purpose with files 0001–0007 and 0010–0013. Two source files (`0008_store_customer_order_access.sql` and `0009_store_entitlement_verification.sql`) do not have matching ledger entries. Conversely, the ledger contains `store_paystack_confirmation_hardening`, for which there is no direct numbered source-file match.
+The live Supabase ledger still contains 12 entries. Eleven align by name/purpose with files 0001–0007 and 0010–0013. Two source files (`0008_store_customer_order_access.sql` and `0009_store_entitlement_verification.sql`) do not have matching ledger entries. However, a read-only comparison of all six routines introduced by those files shows their live production function bodies match the recovered source definitions after whitespace normalization. This indicates the code is present in production, but its migration provenance/ledger record is missing or consolidated. Conversely, the ledger contains `store_paystack_confirmation_hardening`, for which there is no direct numbered source-file match.
 
-This is a genuine source/ledger divergence. Do not assume the two extra migrations were applied to production, and do not assume the hardening migration's contents are identical to any other source file. A name/purpose match alone does not prove the exact SQL body applied to production.
+This remains a source/ledger divergence. Do not assume the full effects of 0008/0009 are represented solely by those six routines, or that the hardening migration's contents are identical to any other source file. A name/purpose match alone does not prove the exact SQL body applied to production.
 
 ### Required reconciliation
 
