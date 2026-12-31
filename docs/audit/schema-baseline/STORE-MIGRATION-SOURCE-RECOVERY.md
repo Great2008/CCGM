@@ -69,3 +69,31 @@ Therefore the source folder and live ledger are **not a one-to-one historical ma
 6. Only after clean-room replay succeeds, decide how to place verified migration files under the canonical `supabase/migrations` path. Do not rewrite the production migration ledger or run migrations against production as part of this recovery.
 
 **Production impact:** none. This recovery read public GitHub source and wrote files/documentation only to the CCGM development branch. No SQL was executed against production; no production schema, data, migration ledger, Auth, Storage, or deployment was changed.
+
+
+## Read-only comparison with the live Store schema
+
+A read-only production catalog check found the expected Store tables and routines. More importantly, the SQL function bodies for all six routines introduced by source files 0008 and 0009 were compared with `pg_get_functiondef` from the live database after whitespace normalization:
+
+- `store_private.claim_customer_orders`
+- `public.store_claim_customer_orders`
+- `store_private.search_store_entitlements`
+- `store_private.process_store_entitlement`
+- `public.store_search_entitlements`
+- `public.store_process_entitlement`
+
+**All six live function bodies match their recovered source definitions.** This establishes that the substantive 0008/0009 function code is present in production even though those migration names are absent from the remote ledger. It does not establish when or by which migration/manual operation those definitions were installed.
+
+The live `store_private.confirm_paystack_payment` body also matches source file 0006 after whitespace normalization. The public Paystack gateway exists and delegates to that private function; exact body equivalence for the gateway is not marked as verified in this report.
+
+## Static source checks
+
+A lightweight static scan of all 13 recovered files found:
+
+- No `DROP TABLE/SCHEMA/FUNCTION/POLICY/TRIGGER/TYPE/EXTENSION`, `TRUNCATE`, or `DELETE FROM` statements.
+- No matches for the limited credential patterns checked (common Paystack secret-key prefixes, private-key blocks, or credential-bearing PostgreSQL URLs). This is not a complete secret audit.
+- SECURITY DEFINER routines are present and require full privilege/call-path review.
+- File 0010 contains conditional removal of the named `store-expire-checkout-reservations` pg_cron job. This is an environment-level side effect to account for during replay; the replay should be isolated from any production scheduler.
+- File 0011 is table/grant/RLS DDL and contains no function definition requiring a function search_path setting.
+
+These are static checks, **not a successful SQL replay**. The recovered SQL has not been executed against production. A syntax/dependency replay and structural comparison in a fresh disposable Supabase environment remain required.
