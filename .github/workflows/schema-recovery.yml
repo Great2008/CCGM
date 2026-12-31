@@ -1,0 +1,95 @@
+name: Recover and test CCG World schema baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ccg-world-schema-recovery
+  cancel-in-progress: false
+
+jobs:
+  schema-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+
+      - name: Verify secure database connection is configured
+        env:
+          SUPABASE_DB_URL: ${{ secrets.CCG_WORLD_SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL:-}" ]; then
+            echo "::error::Add CCG_WORLD_SUPABASE_DB_URL as a GitHub Actions secret. Use the CCG World production database connection string from Supabase Dashboard > Connect. Never put it in repository files or workflow inputs."
+            exit 1
+          fi
+          case "$SUPABASE_DB_URL" in
+            postgres://*|postgresql://*) ;;
+            *) echo "::error::The configured secret is not a PostgreSQL connection URI."; exit 1 ;;
+          esac
+
+      - name: Install Supabase CLI
+        run: npx --yes supabase@latest --version
+
+      - name: Export schema-only dump from production
+        env:
+          SUPABASE_DB_URL: ${{ secrets.CCG_WORLD_SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ccg-schema"
+          npx --yes supabase@latest db dump --remote="$SUPABASE_DB_URL" -f "$RUNNER_TEMP/ccg-schema/schema.sql"
+          test -s "$RUNNER_TEMP/ccg-schema/schema.sql"
+          echo "Schema-only export created. No table data or user records were requested."
+
+      - name: Scan exported SQL for credentials
+        run: |
+          set -euo pipefail
+          python3 scripts/scan-schema-dump.py "$RUNNER_TEMP/ccg-schema/schema.sql"
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Start isolated local Supabase stack
+        run: npx --yes supabase@latest start
+
+      - name: Restore schema into isolated local database
+        run: |
+          set -euo pipefail
+          LOCAL_DB_URL="$(npx --yes supabase@latest status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          if [ -z "$LOCAL_DB_URL" ]; then
+            echo "::error::Could not resolve the isolated local Supabase DB_URL."
+            exit 1
+          fi
+          psql "$LOCAL_DB_URL" --single-transaction --set ON_ERROR_STOP=1 --file "$RUNNER_TEMP/ccg-schema/schema.sql"
+
+      - name: Verify restored schema object counts
+        run: |
+          set -euo pipefail
+          LOCAL_DB_URL="$(npx --yes supabase@latest status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          psql "$LOCAL_DB_URL" --no-psqlrc --tuples-only --no-align --set ON_ERROR_STOP=1 <<'SQL' | tee "$RUNNER_TEMP/ccg-schema/restore-verification.txt"
+          SELECT 'public_tables=' || count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p');
+          SELECT 'public_views=' || count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='v';
+          SELECT 'public_functions=' || count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public';
+          SELECT 'public_policies=' || count(*) FROM pg_policies WHERE schemaname='public';
+          SELECT 'public_triggers=' || count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND NOT t.tgisinternal;
+          SQL
+
+      - name: Upload reviewed schema dump and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccg-world-schema-recovery
+          path: |
+            ${{ runner.temp }}/ccg-schema/schema.sql
+            ${{ runner.temp }}/ccg-schema/restore-verification.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Stop isolated local Supabase stack
+        if: always()
+        run: npx --yes supabase@latest stop --no-backup || true
