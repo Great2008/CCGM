@@ -14,7 +14,7 @@ The `catalog/` directory contains the structural metadata that could be safely a
 | `00-types-sequences.sql` | Two public enums and five public sequences, including known sequence ownership |
 | `01-tables-columns.sql` | Column definitions, types, defaults, nullability, identity/generated attributes for all 85 public tables |
 | `02-constraints.sql` | 300 table constraints: primary keys, foreign keys, unique and check constraints |
-| `03-indexes.sql` | 185 public indexes, excluding indexes already created by table constraints |
+| `03-indexes.sql` | 67 standalone public indexes; the other 118 constraint-backed indexes are represented by the constraints file (185 total) |
 | `04-rls-policies.sql` | RLS enablement for all 85 public tables and all 217 public-schema policies |
 | `05-triggers.sql` | Definitions for 15 non-internal public-table triggers |
 | `06-view-and-types.sql` | Definition of the public view |
