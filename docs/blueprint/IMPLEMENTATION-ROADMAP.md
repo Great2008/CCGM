@@ -120,3 +120,17 @@ A phase is ready to merge only when:
 - Confirm safeguarding and age/consent policy for minors.
 - Confirm the intended public/private visibility rules for member profiles, prayer requests and testimonies.
 - Confirm current production website deployment ownership and whether its source is this repository or a separate repository.
+
+
+
+
+## Milestone 2 checkpoint — live schema inventory (2026-12-31)
+
+- Read-only catalog inventory is recorded in the audit document. It identifies 85 public tables (all RLS-enabled), 1 public view, 54 public functions, 15 public-table triggers, 185 indexes, 85 primary keys, 103 foreign keys, 33 unique constraints and 79 check constraints.
+- The live project has four public storage buckets and two public enums. The audit records the table inventory and the 12-entry remote migration ledger.
+- **Critical issue confirmed:** anonymous clients have table-level SELECT and SELECT on every column of `public.profiles`, paired with an unconditional anonymous SELECT policy. This exposes sensitive personal and administrative profile fields. Anon also has unnecessarily broad table privileges on this table. Treat this as the top security remediation.
+- The public `studio_community` view is flagged by the Supabase advisor as SECURITY DEFINER. Prayer request/reply visibility also needs an explicit privacy decision.
+- The live catalog inventory is not yet a replayable SQL baseline. No development branch was created because the remote migration history omits the wider schema. Do not create a branch or apply migrations until the full DDL baseline and migration strategy are verified.
+- Next engineering gate: export and review complete DDL in a controlled environment, build a faithful isolated database, add test users, then implement and regression-test narrow profile verification, server-controlled membership approval, prayer visibility, and view/function privilege fixes. Production changes remain gated on explicit approval and a rollback plan.
+
+**Production impact:** none. This checkpoint used catalog-only reads; no data, policies, grants, Auth settings, storage objects, secrets or deployments were changed.
