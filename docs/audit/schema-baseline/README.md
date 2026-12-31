@@ -111,7 +111,7 @@ The workflow:
 3. Starts a disposable local Supabase stack using the committed `supabase/config.toml`.
 4. Restores the role and schema DDL into that isolated local database inside one transaction.
 5. Reports counts for public tables, views, functions, policies and triggers.
-6. Uploads the schema dump and verification report as a private-repository Actions artifact with seven-day retention, then stops the local stack.
+6. Uploads the schema dump and verification report as a GitHub Actions artifact governed by repository access permissions, with seven-day retention, then stops the local stack.
 
 The workflow does not write to the production database. It does not upload data dumps, auth users, storage objects or application records.
 
