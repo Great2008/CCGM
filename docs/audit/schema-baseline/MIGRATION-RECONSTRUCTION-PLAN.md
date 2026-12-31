@@ -19,7 +19,7 @@ This is a genuine source/ledger divergence. Do not assume the two extra migratio
 ### Required reconciliation
 
 1. Compare the hardening migration's live function definitions and grants against files 0006 and 0007 and the source branch history.
-2. Compare the effects of files 0008 and 0009 against the current live catalog and application callers.
+2. Determine why the 0008/0009 routines are present in production while their migration versions are absent from the ledger; then compare grants, policies, dependencies and application callers.
 3. Determine whether the two extra files are later source-only additions, whether they were applied outside the migration ledger, or whether the ledger was altered/incomplete.
 4. Preserve the 13 source files exactly as recovered; do not rewrite them to fit the ledger.
 5. After reconciliation, replay a verified chain in a fresh disposable Supabase environment and compare it with the recovered schema.
