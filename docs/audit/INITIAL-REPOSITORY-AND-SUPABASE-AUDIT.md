@@ -178,3 +178,128 @@ The function findings require per-function review of function bodies, grants, id
 6. Apply and verify remediation only in the isolated environment. Production rollout requires a separately reviewed migration, backup/recovery plan and explicit approval.
 
 **Current milestone status:** live read-only re-check complete; no development database branch created; no production database, Auth settings, data, secrets or deployment changed.
+
+
+
+
+## Live schema inventory — 2026-12-31
+
+**Scope and limitation:** This is a read-only catalog inventory of the connected production project, not a replayable schema dump. No row contents, storage object contents, credentials or secret values were read. The complete definitions must still be exported and reconciled into a tested migration baseline before a branch can be trusted.
+
+### Project and object inventory
+
+- Project: CCG World; PostgreSQL 17.6.1; region `eu-central-1`; status `ACTIVE_HEALTHY`.
+- Public schema: 85 tables, 1 view, 54 functions.
+- All 85 public tables have RLS enabled; none has FORCE ROW LEVEL SECURITY.
+- Catalog counts: 85 primary-key constraints, 103 foreign-key constraints, 33 unique constraints, 79 check constraints, 185 indexes and 15 non-internal public-table triggers.
+- Public enums: `census_member_status` (draft, pending, approved, rejected, requires_correction, archived) and `census_role` (super_admin, general, district, station).
+- The public view is `studio_community`, selecting approved studio submissions and conditionally exposing submitter names.
+- Four storage buckets exist: `apk`, `certificate-templates`, `media`, and `podcast-audio`. All four are configured public. Storage object policies include public read access for certificate templates, media and podcast audio; authenticated media upload; and super-admin certificate-template upload/delete.
+- The remote migration ledger still contains only these 12 Store migrations: `20261225074410_ccg_world_store_foundation`, `20261225083752_store_use_existing_ccg_world_roles`, `20261225151424_store_secure_checkout_reservations`, `20261225151517_store_checkout_rpc_gateway`, `20261225151655_store_checkout_reservation_expiry`, `20261225153112_store_paystack_payment_confirmation`, `20261225153140_store_paystack_confirmation_gateway`, `20261225153214_store_paystack_confirmation_hardening`, `20261225173253_store_lazy_checkout_expiry`, `20261225185947_store_email_outbox`, `20261225210602_store_admin_order_fulfilment`, and `20261225210704_store_admin_fulfilment_requires_paid_order`.
+
+### Public table inventory
+
+```text
+admin_audit_log
+admin_letters
+branch_suggestions
+census_audit_logs
+census_change_history
+census_districts
+census_members
+census_settings
+census_stations
+census_transfers
+census_users
+census_verifications
+certificate_templates
+chronicle_albums
+chronicle_article_revisions
+chronicle_articles
+chronicle_audit_log
+chronicle_authors
+chronicle_departments
+chronicle_edition_articles
+chronicle_editions
+chronicle_pages
+chronicle_photos
+chronicle_regions
+chronicle_staff
+church_branches
+email_delivery_logs
+email_logs
+event_registrations
+events
+gallery
+hymn_favourites
+hymns
+inbox_messages
+inbox_threads
+live_chat
+meal_checkins
+member_follows
+newsletter_subscribers
+newsletters
+notification_logs
+podcast_episodes
+podcast_generation_logs
+post_reports
+posts
+prayer_prays
+prayer_replies
+prayer_requests
+prayers
+profiles
+programme_agenda_items
+programme_days
+programme_rsvps
+programme_sessions
+programmes
+push_subscriptions
+sabbath_lessons
+scheduled_notifications
+sermon_notes
+sermons
+site_settings
+store_categories
+store_email_outbox
+store_entitlements
+store_fulfilments
+store_inventory_logs
+store_moderator_assignments
+store_order_items
+store_orders
+store_payments
+store_product_variants
+store_products
+store_receipts
+store_staff
+store_verification_logs
+studio_items
+studio_pins
+studio_submissions
+suspension_logs
+suspension_recommendations
+timeline_comments
+timeline_posts
+timeline_reactions
+timeline_topics
+topic_replies
+```
+
+### Critical profile privilege confirmation — S17
+
+The earlier S14 finding is now conclusively confirmed at both table and column privilege levels: the `anon` role has table-level SELECT on `public.profiles`, and column-level SELECT privileges cover every profile column, including `email`, `phone`, `birthday`, `location`, `father_name`, `mother_name`, `role`, `approved`, `suspended` and suspension metadata. Combined with the unconditional anon SELECT RLS policy `public verify certificate`, this is a critical exposure of personal and administrative profile data to anonymous API callers. Anon also has broad table-level INSERT, UPDATE, DELETE, REFERENCES, TRIGGER and TRUNCATE privileges on this table; RLS may constrain row operations, but the privilege surface is unnecessarily broad and must be narrowed.
+
+**Priority action:** immediately prepare a reviewed production incident/remediation plan. The safe target design is to revoke anon's direct table/column access and replace certificate lookup with a narrow, purpose-built RPC or view exposing only non-sensitive certificate verification fields. Before changing production, verify all client call sites, define the exact public response contract, test it in an isolated environment, and prepare rollback. This audit itself did not change production.
+
+### Additional authorization observations
+
+- 41 of the 54 public functions are SECURITY DEFINER. The inspected catalog indicates many have explicit `search_path=public`, while at least one has default function configuration. Function-level grant checks show several helper/trigger functions executable by anon and authenticated through inherited PUBLIC grants. Review each callable entry point and remove unnecessary execution grants only after confirming dependencies.
+- The `studio_community` view definition is based on `studio_submissions` and is reported by the Supabase advisor as SECURITY DEFINER. Review conversion to `security_invoker=true` or a tightly controlled published-content projection.
+- The current storage bucket configuration makes all four buckets public. This may be intentional for APK distribution, public media, templates or podcast playback, but it should be explicitly classified and verified against the intended content sensitivity. Public buckets do not provide private object access control.
+- `prayer_requests` and `prayer_replies` remain publicly readable under unconditional policies. This requires a clear public/private prayer model and explicit consent/visibility semantics before the community experience expands.
+
+### Baseline completion status
+
+The catalog inventory is now recorded, but it is **not yet a complete migration baseline**: full table column definitions, defaults, all constraint/index DDL, grants, policy DDL, function bodies, trigger bodies, view options, storage metadata/policies, extension configuration and Auth settings still need a durable export and review. The generated TypeScript types are useful for application typing but are not a substitute for SQL DDL. No Supabase branch was created because the existing migration chain cannot reconstruct this schema. No production changes were made.
