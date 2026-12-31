@@ -102,3 +102,8 @@ A read-only follow-up review is recorded in [STORE-PRIVILEGE-REVIEW.md](./STORE-
 The six functions from files 0008/0009 match live definitions and effective execution grants. Additional review flags: guest-order claiming relies on Auth email-confirmation behavior that has not yet been verified; moderator authorization does not consistently consult the profile suspension flag; Store table-level grants to anon/authenticated are broad even though RLS is enabled. No grants or functions were changed.
 
 Clean-room replay remains blocked: the available dump is post-Store, the pre-Store baseline and exact hardening SQL are missing, and this execution environment has no PostgreSQL/Supabase CLI or container runtime. No replay was attempted. Recover the missing provenance and pre-Store baseline before selecting an isolated replay target.
+
+
+## Update — deployed Store Edge Function review
+
+The deployed `store-checkout`, `store-payment-verify` and `store-paystack-webhook` sources have now been reviewed read-only. See [STORE-EDGE-FUNCTION-REVIEW.md](./STORE-EDGE-FUNCTION-REVIEW.md). The webhook verifies the Paystack HMAC signature and independently verifies the transaction; the browser-return endpoint independently verifies the transaction; both call the service-role-only payment RPC. A live partial unique index on `store_orders.idempotency_key` is confirmed. Remaining concerns are public-endpoint rate limiting/abuse monitoring, concurrent duplicate handling, failed-initialization expiry and retry testing. Auth email-confirmation configuration and frontend callers for customer-claim/moderator RPCs remain unverified.
