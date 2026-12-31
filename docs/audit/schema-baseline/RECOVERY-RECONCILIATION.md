@@ -66,3 +66,8 @@ The `roles.sql` file is only 297 bytes and contains role-level statement-timeout
 See [STORE-PRIVILEGE-REVIEW.md](./STORE-PRIVILEGE-REVIEW.md) for the detailed read-only comparison of live Store function bodies, effective ACLs, schema usage, RLS and remaining security questions. Key result: live Paystack confirmation ACLs match the service-role-only restrictions already present in source files 0006/0007, but this does not reconstruct the exact unmatched hardening migration. Files 0008/0009 have matching live function bodies and effective grants, although email-confirmation behavior, moderator suspension handling and broad table grants still need review.
 
 A clean-room replay has not been attempted because the available schema dump is post-Store rather than a pre-Store baseline, the exact unmatched migration SQL remains missing, and the current execution environment lacks PostgreSQL/Supabase CLI/container tooling. No production changes were made.
+
+
+## Follow-up: deployed Store Edge Functions
+
+See [STORE-EDGE-FUNCTION-REVIEW.md](./STORE-EDGE-FUNCTION-REVIEW.md) for read-only review of the three deployed Store Edge Functions. The payment webhook validates HMAC-SHA512 and independently verifies with Paystack; the browser-return verifier also independently verifies with Paystack. Both use the service-role-only database RPC. The live checkout idempotency unique index is confirmed. Public endpoint rate limiting/abuse controls and failure/retry tests remain outstanding. No deployed function or production setting was changed.
