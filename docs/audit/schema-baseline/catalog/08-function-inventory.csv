@@ -1,0 +1,55 @@
+function,arguments,returns,language,security_definer,configuration,anon_execute,authenticated_execute
+census_all_stations,,"TABLE(station_id uuid, station_name text, district_name text, coordinator text, total bigint, verified bigint, pending bigint)",plpgsql,true,search_path=public,false,true
+census_archive_member,"p_member uuid, p_archive boolean, p_remarks text",text,plpgsql,true,search_path=public,false,true
+census_audit,"p_action text, p_entity text, p_id uuid, p_details jsonb",void,sql,true,search_path=public,false,false
+census_dashboard,,jsonb,sql,false,(default search_path),false,true
+census_decide_transfer,"p_transfer uuid, p_approve boolean, p_remarks text",text,plpgsql,true,search_path=public,false,true
+census_district,,uuid,sql,true,search_path=public,false,true
+census_district_breakdown,,"TABLE(district_id uuid, district_name text, stations bigint, total bigint, verified bigint, pending bigint, correction bigint)",plpgsql,true,search_path=public,false,true
+census_find_duplicates,"p_phone text, p_surname text, p_first_name text, p_dob date, p_exclude uuid","TABLE(id uuid, full_name text, membership_no text, status census_member_status, station_name text, district_name text, reason text)",sql,true,search_path=public,false,true
+census_find_user_by_email,p_email text,uuid,sql,true,"search_path=public, auth",false,false
+census_general_dashboard,,jsonb,plpgsql,true,search_path=public,false,true
+census_log_export,"p_report text, p_format text, p_rows integer",void,plpgsql,true,search_path=public,false,true
+census_members_after,,trigger,plpgsql,true,search_path=public,true,true
+census_members_before,,trigger,plpgsql,true,search_path=public,true,true
+census_mfa_ok,,boolean,sql,true,search_path=public,false,true
+census_my_transfers,,"TABLE(id uuid, member_name text, membership_no text, from_station text, to_station text, from_district text, to_district text, status text, reason text, requested_at timestamp with time zone, source_approved_at timestamp with time zone, dest_approved_at timestamp with time zone, rejected_remarks text, can_decide boolean)",sql,true,search_path=public,false,true
+census_request_transfer,"p_member uuid, p_to_station uuid, p_reason text",uuid,plpgsql,true,search_path=public,false,true
+census_review_member,"p_member uuid, p_action text, p_remarks text",text,plpgsql,true,search_path=public,false,true
+census_role,,census_role,sql,true,search_path=public,false,true
+census_station,,uuid,sql,true,search_path=public,false,true
+census_station_breakdown,,"TABLE(station_id uuid, station_name text, total bigint, approved bigint, pending bigint, correction bigint)",sql,false,(default search_path),false,true
+census_verification_overview,,"TABLE(district_name text, pending bigint, oldest_pending_days integer, correction bigint, rejected bigint, approved bigint)",plpgsql,true,search_path=public,false,true
+chronicle_article_guard,,trigger,plpgsql,true,search_path=public,true,true
+chronicle_article_revision,,trigger,plpgsql,true,search_path=public,true,true
+chronicle_audit,,trigger,plpgsql,true,search_path=public,true,true
+chronicle_doc,src text,jsonb,sql,false,(default search_path),true,true
+chronicle_is_editor,,boolean,sql,true,search_path=public,true,true
+chronicle_role,,text,sql,true,search_path=public,true,true
+chronicle_touch,,trigger,plpgsql,false,(default search_path),true,true
+guard_profile_update,,trigger,plpgsql,true,search_path=public,true,true
+handle_new_user,,trigger,plpgsql,true,search_path=public,true,true
+is_admin,,boolean,sql,true,search_path=public,true,true
+is_editor_or_above,,boolean,sql,true,search_path=public,true,true
+is_full_admin,,boolean,sql,true,search_path=public,true,true
+is_member,,boolean,sql,true,(default search_path),true,true
+is_mod_or_admin,,boolean,sql,true,search_path=public,true,true
+is_moderator_or_above,,boolean,sql,true,search_path=public,true,true
+is_staff_user,p_user uuid,boolean,sql,true,search_path=public,true,true
+is_super_admin,,boolean,sql,true,search_path=public,true,true
+lock_email_verified,,trigger,plpgsql,true,search_path=public,true,true
+my_admin_role,,text,sql,true,search_path=public,true,true
+recommend_on_reports,,trigger,plpgsql,true,search_path=public,true,true
+rls_auto_enable,,event_trigger,plpgsql,true,search_path=pg_catalog,true,true
+role_of,uid uuid,text,sql,true,search_path=public,true,true
+set_updated_at,,trigger,plpgsql,false,(default search_path),true,true
+store_admin_update_order_fulfilment,"p_order_id uuid, p_status text",jsonb,plpgsql,true,"search_path=public, store_private",false,true
+store_claim_customer_orders,,integer,sql,false,"search_path=""""",false,true
+store_confirm_paystack_payment,"p_reference text, p_amount_kobo bigint, p_currency text, p_gateway_payload jsonb",jsonb,sql,false,"search_path=""""",false,false
+store_create_checkout_order,"p_payload jsonb, p_idempotency_key text",jsonb,sql,false,"search_path=""""",false,false
+store_process_entitlement,"p_entitlement_id uuid, p_action text, p_quantity integer, p_notes text",jsonb,sql,false,"search_path=""""",false,true
+store_search_entitlements,p_query text,jsonb,sql,false,"search_path=""""",false,true
+sync_email_verified,,trigger,plpgsql,true,search_path=public,true,true
+touch_timeline_topic,,trigger,plpgsql,false,(default search_path),true,true
+update_comment_count,,trigger,plpgsql,false,(default search_path),true,true
+update_sermon_notes_timestamp,,trigger,plpgsql,false,(default search_path),true,true
