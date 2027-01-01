@@ -119,7 +119,10 @@ echo "PASS: 8 concurrent confirmations produced one receipt and one ticket."
 # Model the webhook and browser-return handlers racing to the same database
 # confirmation RPC. Both entry points independently verify with Paystack, but
 # converge here; the database must issue one receipt and one entitlement.
-cross_entry_sql="select store_private.confirm_paystack_payment('CCG-PAY-DISPOSABLE-CROSS-ENTRY-0005',100000,'NGN','{\\"source\\":\\"cross-entry-race\\",\\"test\\":true}'::jsonb);"
+cross_entry_sql="$(cat <<'SQL'
+select store_private.confirm_paystack_payment('CCG-PAY-DISPOSABLE-CROSS-ENTRY-0005',100000,'NGN','{"source":"cross-entry-race","test":true}'::jsonb);
+SQL
+)"
 for i in 1 2; do
  (
   set +e
