@@ -147,3 +147,10 @@ The read-only follow-up review is documented in [STORE-PRIVILEGE-REVIEW.md](./ST
 ## Deployed Store Edge Function review
 
 The deployed checkout, browser-return payment verifier and Paystack webhook were reviewed read-only. Findings and trust-boundary notes are recorded in [STORE-EDGE-FUNCTION-REVIEW.md](./STORE-EDGE-FUNCTION-REVIEW.md). The webhook verifies HMAC-SHA512 and independently verifies the transaction with Paystack; the browser-return verifier independently verifies the transaction before using the service-role-only RPC. The live orders table has a partial unique index on non-null idempotency keys. All three guest-facing functions have JWT gateway verification disabled by design, so rate limiting/abuse monitoring and retry/race tests remain required. No Edge Function was invoked or changed.
+
+
+## Disposable Store reconciliation test
+
+The repository now includes [a GitHub Actions workflow](../../../.github/workflows/store-disposable-reconciliation.yml) modelled on the disposable PostgreSQL testing approach in `Great2008/sage-ai-platform`. It downloads the existing schema-only recovery artifact, starts an ephemeral local Supabase stack, restores only schema/role DDL, confirms that Store customer/payment tables contain no rows, reapplies recovered source migrations 0008 and 0009 inside that disposable database, and checks the six routine security modes, pinned search paths, and execution grants. The workflow does not connect to production and does not create a paid Supabase branch.
+
+The exact `store_paystack_confirmation_hardening` SQL is still unavailable. Since the live Paystack function definitions and ACLs already match the verified source 0006/0007 security boundary, no speculative replacement migration has been created. Files 0008/0009 are likewise already represented in the current-state schema snapshot, so the test validates their repeatability and grants rather than adding duplicate production migrations.
