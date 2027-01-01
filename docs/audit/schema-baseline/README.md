@@ -163,3 +163,12 @@ The disposable reconciliation workflow now seeds synthetic Store records and exe
 A candidate transaction-scoped advisory-lock fix is archived at [0014_store_checkout_idempotency_concurrency.sql](./proposed-store-hardening/0014_store_checkout_idempotency_concurrency.sql). It is applied **only inside the disposable test database** after the baseline race is measured. The test then repeats the 16-request race and verifies one consistent order/payment result and one stock reservation. It also checks that eight concurrent duplicate payment confirmations produce one receipt and one event ticket, and that four expiry workers release stock once without changing a paid order.
 
 **Important:** the proposed SQL is not an active Supabase migration, has not been applied to production, and must receive separate review and explicit approval before any production migration is prepared. The workflow continues to use synthetic fixtures only and stops the local database after each run.
+
+
+## Checkout idempotency migration and Edge Function test preparation
+
+A narrow checkout-only SQL candidate is archived at `proposed-store-hardening/0014_store_checkout_idempotency_only.sql`. Unlike the earlier broad candidate, it changes only `store_private.create_checkout_order` by taking a transaction-scoped advisory lock on the idempotency key before the existing-order lookup. It does not alter expiry scheduling. The disposable lifecycle workflow now applies this narrow candidate for its post-fix concurrency test.
+
+The deployed Store Edge Function sources were retrieved read-only from Supabase (store-checkout v6, store-payment-verify v4, store-paystack-webhook v4). They are not tracked in this repository's `supabase/functions` tree, so a runnable Deno integration suite cannot safely be added here without first bringing the exact function sources into the application repository and refactoring their provider/database dependencies for deterministic mocks. The scenario matrix and release gates are documented in `STORE-EDGE-INTEGRATION-TEST-PLAN.md`. No Edge Function was deployed or changed.
+
+The SQL candidate is deliberately not in `supabase/migrations`: this repository has no Store migration workspace and the Supabase CLI migration generator was unavailable in this session. A proper timestamped migration must be generated in the application repository with the Supabase CLI, reviewed, replayed on a disposable database, and separately approved before production application.
