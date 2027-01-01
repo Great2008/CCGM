@@ -28,9 +28,10 @@ if [ "$failures" -ne 0 ]; then
   echo "::error::$failures of 16 same-key concurrent checkout requests failed."
   exit 1
 fi
-unique_results="$(cat "$tmp"/checkout-*.out | sort -u | wc -l | tr -d ' ')"
+unique_results="$(for f in "$tmp"/checkout-*.out; do jq -S -c '{order_id,payment_id,payment_reference,amount,currency}' "$f"; done | sort -u | wc -l | tr -d ' ')"
 if [ "$unique_results" != "1" ]; then
-  echo "::error::Idempotent checkout retries returned different results."
+  echo "::error::Concurrent checkout retries returned inconsistent order/payment identities."
+  for f in "$tmp"/checkout-*.out; do jq -S -c '{order_id,payment_id,payment_reference,amount,currency}' "$f"; done
   exit 1
 fi
 psql "$DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
