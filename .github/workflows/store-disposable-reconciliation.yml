@@ -21,8 +21,10 @@ permissions:
   actions: read
 
 concurrency:
-  group: ccg-store-disposable-reconciliation
-  cancel-in-progress: true
+  # Keep push, pull-request, and manual runs independent. Do not cancel a
+  # disposable database test merely because another event targets the same commit.
+  group: ccg-store-disposable-reconciliation-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   reconcile-store:
