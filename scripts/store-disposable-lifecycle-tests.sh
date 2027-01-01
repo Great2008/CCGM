@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-: "\${DB_URL:?DB_URL is required}"
+: "${DB_URL:?DB_URL is required}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
