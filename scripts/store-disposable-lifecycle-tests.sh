@@ -59,7 +59,7 @@ UPDATE public.store_products SET quantity_available=100
 WHERE id='a1000000-0000-4000-8000-000000000001';
 SQL
 psql "$DB_URL" --single-transaction --set ON_ERROR_STOP=1 \
-  --file "docs/audit/schema-baseline/proposed-store-hardening/0014_store_checkout_idempotency_concurrency.sql"
+  --file "docs/audit/schema-baseline/proposed-store-hardening/0014_store_checkout_idempotency_only.sql"
 
 run_checkout_batch candidate 16
 candidate_failures=0
