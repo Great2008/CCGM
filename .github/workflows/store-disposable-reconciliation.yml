@@ -9,6 +9,7 @@ on:
       - "docs/audit/schema-baseline/store-reconciliation-assertions.sql"
       - "docs/audit/schema-baseline/store-lifecycle-test-fixtures.sql"
       - "scripts/store-disposable-lifecycle-tests.sh"
+      - "docs/audit/schema-baseline/proposed-store-hardening/0014_store_checkout_idempotency_concurrency.sql"
       - ".github/workflows/store-disposable-reconciliation.yml"
   pull_request:
     paths:
@@ -17,6 +18,7 @@ on:
       - "docs/audit/schema-baseline/store-reconciliation-assertions.sql"
       - "docs/audit/schema-baseline/store-lifecycle-test-fixtures.sql"
       - "scripts/store-disposable-lifecycle-tests.sh"
+      - "docs/audit/schema-baseline/proposed-store-hardening/0014_store_checkout_idempotency_concurrency.sql"
       - ".github/workflows/store-disposable-reconciliation.yml"
   workflow_dispatch:
 
