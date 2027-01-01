@@ -113,6 +113,15 @@ jobs:
           psql "$LOCAL_DB_URL" --single-transaction --set ON_ERROR_STOP=1 \
             --file "docs/audit/schema-baseline/recovered-store-source/0009_store_entitlement_verification.sql"
 
+      - name: Verify Store routine definitions, search paths and execution grants
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOCAL_DB_URL="$(npx --yes supabase@latest status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
+          psql "$LOCAL_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 \
+            --file "docs/audit/schema-baseline/store-reconciliation-assertions.sql" \
+            | tee "$RUNNER_TEMP/ccg-store-reconciliation.txt"
+
       - name: Load disposable Store lifecycle fixtures
         shell: bash
         run: |
@@ -126,15 +135,6 @@ jobs:
           set -euo pipefail
           LOCAL_DB_URL="$(npx --yes supabase@latest status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
           DB_URL="$LOCAL_DB_URL" bash "scripts/store-disposable-lifecycle-tests.sh" | tee -a "$RUNNER_TEMP/ccg-store-reconciliation.txt"
-
-      - name: Verify Store routine definitions, search paths and execution grants
-        shell: bash
-        run: |
-          set -euo pipefail
-          LOCAL_DB_URL="$(npx --yes supabase@latest status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
-          psql "$LOCAL_DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 \
-            --file "docs/audit/schema-baseline/store-reconciliation-assertions.sql" \
-            | tee "$RUNNER_TEMP/ccg-store-reconciliation.txt"
 
       - name: Upload disposable reconciliation report
         uses: actions/upload-artifact@v4
