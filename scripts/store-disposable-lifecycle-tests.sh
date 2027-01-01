@@ -135,8 +135,7 @@ for i in 1 2; do
  if [ "$(cat "$tmp/cross-entry-$i.exit")" != "0" ]; then echo "::error::Webhook/browser-return confirmation race failed:"; cat "$tmp/cross-entry-$i.err"; exit 1; fi
 done
 psql "$DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
-DO $
-DECLARE v_receipts integer; v_entitlements integer; v_status text; v_payment_status text;
+DO $$DECLARE v_receipts integer; v_entitlements integer; v_status text; v_payment_status text;
 BEGIN
  SELECT count(*) INTO v_receipts FROM public.store_receipts WHERE order_id='b2000000-0000-4000-8000-000000000005';
  SELECT count(*) INTO v_entitlements FROM public.store_entitlements WHERE order_item_id='c3000000-0000-4000-8000-000000000005';
@@ -145,7 +144,7 @@ BEGIN
  IF v_receipts<>1 OR v_entitlements<>1 OR v_status<>'paid' OR v_payment_status<>'success' THEN
    RAISE EXCEPTION 'Cross-entry confirmation invariant failed: receipts %, entitlements %, order %, payment %',v_receipts,v_entitlements,v_status,v_payment_status;
  END IF;
-END $;
+END $$;
 SQL
 echo "PASS: simultaneous webhook/browser-return confirmation calls converged on one paid order, receipt and entitlement."
 
