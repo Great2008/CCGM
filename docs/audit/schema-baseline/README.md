@@ -154,3 +154,12 @@ The deployed checkout, browser-return payment verifier and Paystack webhook were
 The repository now includes [a GitHub Actions workflow](../../../.github/workflows/store-disposable-reconciliation.yml) modelled on the disposable PostgreSQL testing approach in `Great2008/sage-ai-platform`. It downloads the existing schema-only recovery artifact, starts an ephemeral local Supabase stack, restores only schema/role DDL, confirms that Store customer/payment tables contain no rows, reapplies recovered source migrations 0008 and 0009 inside that disposable database, and checks the six routine security modes, pinned search paths, and execution grants. The workflow does not connect to production and does not create a paid Supabase branch.
 
 The exact `store_paystack_confirmation_hardening` SQL is still unavailable. Since the live Paystack function definitions and ACLs already match the verified source 0006/0007 security boundary, no speculative replacement migration has been created. Files 0008/0009 are likewise already represented in the current-state schema snapshot, so the test validates their repeatability and grants rather than adding duplicate production migrations.
+
+
+## Disposable Store lifecycle and concurrency tests
+
+The disposable reconciliation workflow now seeds synthetic Store records and exercises concurrent checkout retries, duplicate Paystack confirmation, and concurrent reservation expiry. The first run reproduced a real checkout idempotency race: one of 16 simultaneous requests received a unique-key violation even though the unique index prevented duplicate orders and inventory was reserved once.
+
+A candidate transaction-scoped advisory-lock fix is archived at [0014_store_checkout_idempotency_concurrency.sql](./proposed-store-hardening/0014_store_checkout_idempotency_concurrency.sql). It is applied **only inside the disposable test database** after the baseline race is measured. The test then repeats the 16-request race and verifies one consistent order/payment result and one stock reservation. It also checks that eight concurrent duplicate payment confirmations produce one receipt and one event ticket, and that four expiry workers release stock once without changing a paid order.
+
+**Important:** the proposed SQL is not an active Supabase migration, has not been applied to production, and must receive separate review and explicit approval before any production migration is prepared. The workflow continues to use synthetic fixtures only and stops the local database after each run.
