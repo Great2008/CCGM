@@ -7,12 +7,16 @@ on:
       - "docs/audit/schema-baseline/recovered-store-source/0008_store_customer_order_access.sql"
       - "docs/audit/schema-baseline/recovered-store-source/0009_store_entitlement_verification.sql"
       - "docs/audit/schema-baseline/store-reconciliation-assertions.sql"
+      - "docs/audit/schema-baseline/store-lifecycle-test-fixtures.sql"
+      - "scripts/store-disposable-lifecycle-tests.sh"
       - ".github/workflows/store-disposable-reconciliation.yml"
   pull_request:
     paths:
       - "docs/audit/schema-baseline/recovered-store-source/0008_store_customer_order_access.sql"
       - "docs/audit/schema-baseline/recovered-store-source/0009_store_entitlement_verification.sql"
       - "docs/audit/schema-baseline/store-reconciliation-assertions.sql"
+      - "docs/audit/schema-baseline/store-lifecycle-test-fixtures.sql"
+      - "scripts/store-disposable-lifecycle-tests.sh"
       - ".github/workflows/store-disposable-reconciliation.yml"
   workflow_dispatch:
 
@@ -119,7 +123,7 @@ jobs:
         run: |
           set -euo pipefail
           LOCAL_DB_URL="$(npx --yes supabase@latest status -o env | sed -n 's/^DB_URL=//p' | tr -d '"')"
-          DB_URL="$LOCAL_DB_URL" bash "scripts/store-disposable-lifecycle-tests.sh"
+          DB_URL="$LOCAL_DB_URL" bash "scripts/store-disposable-lifecycle-tests.sh" | tee -a "$RUNNER_TEMP/ccg-store-reconciliation.txt"
 
       - name: Verify Store routine definitions, search paths and execution grants
         shell: bash
