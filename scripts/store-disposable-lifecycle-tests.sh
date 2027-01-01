@@ -116,6 +116,36 @@ END $$;
 SQL
 echo "PASS: 8 concurrent confirmations produced one receipt and one ticket."
 
+# Model the webhook and browser-return handlers racing to the same database
+# confirmation RPC. Both entry points independently verify with Paystack, but
+# converge here; the database must issue one receipt and one entitlement.
+cross_entry_sql="select store_private.confirm_paystack_payment('CCG-PAY-DISPOSABLE-CROSS-ENTRY-0005',100000,'NGN','{\\"source\\":\\"cross-entry-race\\",\\"test\\":true}'::jsonb);"
+for i in 1 2; do
+ (
+  set +e
+  psql "$DB_URL" --no-psqlrc --quiet --tuples-only --no-align --set ON_ERROR_STOP=1 -c "$cross_entry_sql" >"$tmp/cross-entry-$i.out" 2>"$tmp/cross-entry-$i.err"
+  echo "$?" >"$tmp/cross-entry-$i.exit"
+ ) &
+done
+wait
+for i in 1 2; do
+ if [ "$(cat "$tmp/cross-entry-$i.exit")" != "0" ]; then echo "::error::Webhook/browser-return confirmation race failed:"; cat "$tmp/cross-entry-$i.err"; exit 1; fi
+done
+psql "$DB_URL" --no-psqlrc --set ON_ERROR_STOP=1 <<'SQL'
+DO $
+DECLARE v_receipts integer; v_entitlements integer; v_status text; v_payment_status text;
+BEGIN
+ SELECT count(*) INTO v_receipts FROM public.store_receipts WHERE order_id='b2000000-0000-4000-8000-000000000005';
+ SELECT count(*) INTO v_entitlements FROM public.store_entitlements WHERE order_item_id='c3000000-0000-4000-8000-000000000005';
+ SELECT payment_status INTO v_status FROM public.store_orders WHERE id='b2000000-0000-4000-8000-000000000005';
+ SELECT status INTO v_payment_status FROM public.store_payments WHERE id='d4000000-0000-4000-8000-000000000005';
+ IF v_receipts<>1 OR v_entitlements<>1 OR v_status<>'paid' OR v_payment_status<>'success' THEN
+   RAISE EXCEPTION 'Cross-entry confirmation invariant failed: receipts %, entitlements %, order %, payment %',v_receipts,v_entitlements,v_status,v_payment_status;
+ END IF;
+END $;
+SQL
+echo "PASS: simultaneous webhook/browser-return confirmation calls converged on one paid order, receipt and entitlement."
+
 for i in $(seq 1 4); do
  (
   set +e
