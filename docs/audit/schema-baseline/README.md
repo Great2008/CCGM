@@ -133,6 +133,12 @@ The original 13 Store SQL files have been recovered byte-for-byte from `Great200
 **Important:** the 13 source files do not map one-to-one to the 12 live migration ledger entries. All six routines in source files 0008/0009 match their live production function bodies, but their migration provenance is absent from the ledger. The ledger's `store_paystack_confirmation_hardening` entry remains unmatched. Do not copy the recovered files into an active migration chain or replay them against production until this discrepancy is resolved and a clean-room replay passes.
 
 
+
+
+### Consolidated Store source reference
+
+The 13 recovered Store SQL files are also assembled in [`STORE-CONSOLIDATED-RECOVERED-SQL-REFERENCE.md`](./STORE-CONSOLIDATED-RECOVERED-SQL-REFERENCE.md). This is a **non-deployable Markdown reference**, not a migration. It preserves each source file in a fenced SQL block and records the unresolved ledger/source gaps. Do not execute or move it into `supabase/migrations/`; the live database already contains Store schema and data.
+
 ## Store function and privilege follow-up
 
 The read-only follow-up review is documented in [STORE-PRIVILEGE-REVIEW.md](./STORE-PRIVILEGE-REVIEW.md). It confirms the live Paystack function ACLs match the service-role-only restrictions in recovered files 0006/0007, and confirms live function/grant alignment for files 0008/0009. It also records unresolved questions around the missing hardening migration source, Auth email confirmation, moderator suspension, and broad Store table grants. The migration plan and reconciliation report have been updated. Clean-room replay remains blocked until the pre-Store baseline and exact migration provenance are recovered.
