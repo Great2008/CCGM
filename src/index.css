@@ -812,3 +812,17 @@ html, body, #root {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* In the native app, keep the floating daily verse above (not over) the tab bar. */
+.ccg-app-shell .daily-verse-banner {
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px) + 8px) !important;
+  padding-bottom: 0 !important;
+}
+.ccg-app-shell .daily-verse-banner > div {
+  max-height: calc(100dvh - 150px - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+}
+.ccg-app-quick-icon svg,
+.ccg-app-tab-icon svg { display: block; }
+.ccg-app-quick-icon { color: var(--brand-mid); }
