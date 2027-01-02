@@ -55,9 +55,9 @@
 
   /* Text — warm off-white, not stark */
   --text-dark:  #d4e8da;
-  --text-mid:   #8aad98;
-  --text-light: #5a8a6a;
-  --text-muted: #3a5a48;
+  --text-mid:   #a9c2b0;
+  --text-light: #91ad99;
+  --text-muted: #718b79;
 
   /* Brand greens — deeper, richer */
   --brand-pale: #0a2016;
@@ -704,6 +704,32 @@ html, body, #root {
   min-height: 0;
   margin: 0;
   padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Give native app pages a consistent gutter while keeping scripture full-bleed. */
+.ccg-app-main:has(.ccg-app-page) {
+  padding-right: clamp(18px, 4vw, 28px);
+  padding-left: clamp(18px, 4vw, 28px);
+}
+
+/* Dark surfaces need a visible edge and readable supporting copy. */
+[data-theme="dark"] .ccg-app-quick-card,
+[data-theme="dark"] .ccg-app-feature-card {
+  border-color: rgba(145, 190, 158, .2);
+}
+[data-theme="dark"] .ccg-app-quick-card small,
+[data-theme="dark"] .ccg-app-feature-copy small {
+  color: var(--text-light);
+}
+[data-theme="dark"] .ccg-app-tab {
+  color: #9bb5a2;
+}
+[data-theme="dark"] .ccg-app-tab.is-active {
+  background: #20382a;
+  color: #8fe0a8;
+}
+[data-theme="dark"] .ccg-app-section-heading a {
+  color: #70d995;
 }
 .ccg-app-tabbar {
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
