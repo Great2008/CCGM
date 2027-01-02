@@ -65,7 +65,7 @@ jobs:
           sudo apt-get install -y postgresql-client
 
       - name: Start disposable local Supabase stack
-        run: npx --yes supabase@latest start
+        run: npx --yes supabase@latest start --exclude inbucket
 
       - name: Restore schema-only snapshot into disposable database
         shell: bash
