@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import supabase from '../lib/supabase'
+import { BookOpen, ChevronUp, ChevronDown, X, Share2, Check } from 'lucide-react'
 
 const STORAGE_KEY = 'ccgm-verse-dismissed'
 const BG_COLORS = [
@@ -111,7 +112,7 @@ export default function DailyVerseBanner() {
       )}
 
       {/* Banner */}
-      <div style={{
+      <div className="daily-verse-banner" style={{
         position: 'fixed',
         bottom: 0,
         left: 0,
@@ -139,7 +140,7 @@ export default function DailyVerseBanner() {
               onClick={() => setExpanded(true)}
               style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 16px', cursor:'pointer' }}
             >
-              <span style={{ fontSize:'1.2rem', flexShrink:0 }}>📖</span>
+              <BookOpen size={22} strokeWidth={1.8} color="white" aria-hidden="true" />
               <div style={{ flex:1, minWidth:0 }}>
                 <div style={{ color:'rgba(255,255,255,0.7)', fontSize:'0.62rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.14em', marginBottom:1 }}>
                   Daily Verse
@@ -149,11 +150,11 @@ export default function DailyVerseBanner() {
                 </div>
               </div>
               <div style={{ display:'flex', alignItems:'center', gap:8, flexShrink:0 }}>
-                <span style={{ color:'rgba(255,255,255,0.6)', fontSize:'0.75rem' }}>▲</span>
+                <ChevronUp size={17} color="rgba(255,255,255,0.7)" aria-hidden="true" />
                 <button
                   onClick={e => { e.stopPropagation(); dismiss() }}
                   style={{ background:'rgba(255,255,255,0.15)', border:'none', borderRadius:'50%', width:26, height:26, cursor:'pointer', color:'white', fontSize:'0.85rem', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}
-                >✕</button>
+                ><X size={17} aria-hidden="true" /></button>
               </div>
             </div>
           )}
@@ -164,7 +165,7 @@ export default function DailyVerseBanner() {
               {/* Header row */}
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                  <span style={{ fontSize:'1.4rem' }}>📖</span>
+                  <BookOpen size={24} color="white" aria-hidden="true" />
                   <div>
                     <div style={{ color:'rgba(255,255,255,0.6)', fontSize:'0.62rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.14em' }}>Daily Verse</div>
                     <div style={{ color:'rgba(255,255,255,0.85)', fontSize:'0.72rem' }}>
@@ -175,7 +176,7 @@ export default function DailyVerseBanner() {
                 <button
                   onClick={() => setExpanded(false)}
                   style={{ background:'rgba(255,255,255,0.15)', border:'none', borderRadius:'50%', width:32, height:32, cursor:'pointer', color:'white', fontSize:'1rem', display:'flex', alignItems:'center', justifyContent:'center' }}
-                >▼</button>
+                ><ChevronDown size={18} aria-hidden="true" /></button>
               </div>
 
               {/* Decorative quote mark */}
@@ -241,7 +242,7 @@ export default function DailyVerseBanner() {
                   onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.28)'}
                   onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.2)'}
                 >
-                  {copied ? '✅ Copied!' : '🔗 Share Verse'}
+                  {copied ? <><Check size={16} aria-hidden="true" /> Copied!</> : <><Share2 size={16} aria-hidden="true" /> Share Verse</>}
                 </button>
 
                 <button

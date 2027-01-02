@@ -144,3 +144,13 @@ A phase is ready to merge only when:
 - Captured all 85 public table column layouts, 300 constraints, 185 total indexes (67 standalone; 118 constraint-backed), 217 policies across 84 tables, 15 triggers, one view and 54 public functions. No application rows or secrets were exported.
 - This is not a replayable migration. Function bodies, Auth and managed Supabase configuration, full grants/ownership, data-independent external dependencies and other platform metadata remain incomplete. The 12 remote Store migration records have no matching files at the expected migration paths on the dev branch.
 - No database branch was created; no production writes were performed. Next gate is a supported full schema dump, secret scan and reconciliation, followed by a disposable isolated database seeded only with synthetic fixtures. Security remediations remain test-only until that gate passes.
+
+
+## Experience foundation follow-up — 2027-01-02
+
+- Added consistent native-app page gutters while preserving the full-bleed Bible reading surface.
+- Updated the app's daily-verse floating banner to sit above the fixed bottom navigation, including Android safe-area spacing; the public website presentation remains unchanged.
+- Standardised app navigation, home shortcuts and daily-verse action icons on Lucide React.
+- Dark-mode contrast remains an explicitly deferred visual QA item and is not marked complete.
+- Web and signed Android build checks are required for this UI milestone; on-device light/dark appearance and navigation interaction still require acceptance testing.
+- The next backend/security gate remains unchanged: obtain a complete replayable schema baseline, reconcile migration history, and create an isolated synthetic-data database before authorization or production schema changes.

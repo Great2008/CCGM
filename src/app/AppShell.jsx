@@ -1,12 +1,13 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { House, BookOpen, Music2, Users, UserRound, Bell } from 'lucide-react'
 
 const TABS = [
-  { to: '/', label: 'Home', icon: '⌂', end: true },
-  { to: '/word', label: 'Word', icon: '▤' },
-  { to: '/worship', label: 'Worship', icon: '♫' },
-  { to: '/fellowship', label: 'Fellowship', icon: '♡' },
-  { to: '/profile', label: 'Profile', icon: '◉' },
+  { to: '/', label: 'Home', icon: House, end: true },
+  { to: '/word', label: 'Word', icon: BookOpen },
+  { to: '/worship', label: 'Worship', icon: Music2 },
+  { to: '/fellowship', label: 'Fellowship', icon: Users },
+  { to: '/profile', label: 'Profile', icon: UserRound },
 ]
 
 export default function AppShell() {
@@ -24,7 +25,7 @@ export default function AppShell() {
           </span>
         </Link>
         <Link to="/notifications" className="ccg-app-notifications" aria-label="Open notifications">
-          <span aria-hidden="true">🔔</span>
+          <Bell size={21} strokeWidth={1.9} aria-hidden="true" />
         </Link>
       </header>
 
@@ -40,7 +41,7 @@ export default function AppShell() {
             end={tab.end}
             className={({ isActive }) => `ccg-app-tab${isActive ? ' is-active' : ''}`}
           >
-            <span className="ccg-app-tab-icon" aria-hidden="true">{tab.icon}</span>
+            <span className="ccg-app-tab-icon" aria-hidden="true"><tab.icon size={21} strokeWidth={1.9} /></span>
             <span>{tab.label}</span>
           </NavLink>
         ))}

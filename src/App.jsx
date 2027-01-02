@@ -40,27 +40,28 @@ import SuspensionNotice from './components/SuspensionNotice'
 import AppShell from './app/AppShell'
 import AppHome from './app/AppHome'
 import AppSectionPage from './app/AppSectionPage'
+import { BookOpen, Sunrise, Mic2, ClipboardList, Music2, Radio, PlayCircle, Globe2, HandHeart, CalendarDays, CalendarRange, Church } from 'lucide-react'
 
 const WORD_ITEMS = [
-  { to: '/bible', icon: '📖', title: 'Holy Bible', detail: 'Read and search the King James Version, including offline.' },
-  { to: '/devotional', icon: '🌅', title: 'Daily devotional', detail: 'Daily reflections for a growing life of faith.' },
-  { to: '/podcast', icon: '🎙️', title: 'A Moment a Day', detail: 'A short audio word of faith and encouragement.' },
-  { to: '/sabbath-school', icon: '📝', title: 'Sabbath School', detail: 'Study the weekly lesson and related resources.' },
+  { to: '/bible', icon: BookOpen, title: 'Holy Bible', detail: 'Read and search the King James Version, including offline.' },
+  { to: '/devotional', icon: Sunrise, title: 'Daily devotional', detail: 'Daily reflections for a growing life of faith.' },
+  { to: '/podcast', icon: Mic2, title: 'A Moment a Day', detail: 'A short audio word of faith and encouragement.' },
+  { to: '/sabbath-school', icon: ClipboardList, title: 'Sabbath School', detail: 'Study the weekly lesson and related resources.' },
 ]
 
 const WORSHIP_ITEMS = [
-  { to: '/hymnal', icon: '🎵', title: 'Hymnal', detail: 'Explore hymns, sacred songs and available audio.' },
-  { to: '/sermons', icon: '🎙️', title: 'Sermons', detail: 'Listen to and revisit messages from the ministry.' },
-  { to: '/live', icon: '📡', title: 'Live services', detail: 'Watch live and scheduled church broadcasts.' },
-  { to: '/studio', icon: '▶️', title: 'Media library', detail: 'Browse video programmes and playlists.' },
+  { to: '/hymnal', icon: Music2, title: 'Hymnal', detail: 'Explore hymns, sacred songs and available audio.' },
+  { to: '/sermons', icon: Mic2, title: 'Sermons', detail: 'Listen to and revisit messages from the ministry.' },
+  { to: '/live', icon: Radio, title: 'Live services', detail: 'Watch live and scheduled church broadcasts.' },
+  { to: '/studio', icon: PlayCircle, title: 'Media library', detail: 'Browse video programmes and playlists.' },
 ]
 
 const FELLOWSHIP_ITEMS = [
-  { to: '/timeline', icon: '🌐', title: 'Church community', detail: 'Updates and encouragement from the CCGM community.' },
-  { to: '/prayer-wall', icon: '🙏', title: 'Prayer wall', detail: 'Share a request and encourage others in prayer.' },
-  { to: '/events', icon: '📅', title: 'Events', detail: 'Discover upcoming church events.' },
-  { to: '/programme', icon: '🗓️', title: 'Programmes', detail: 'View programme schedules and sessions.' },
-  { to: '/find-church', icon: '⛪', title: 'Find an assembly', detail: 'Find a CCGM worship location.' },
+  { to: '/timeline', icon: Globe2, title: 'Church community', detail: 'Updates and encouragement from the CCGM community.' },
+  { to: '/prayer-wall', icon: HandHeart, title: 'Prayer wall', detail: 'Share a request and encourage others in prayer.' },
+  { to: '/events', icon: CalendarDays, title: 'Events', detail: 'Discover upcoming church events.' },
+  { to: '/programme', icon: CalendarRange, title: 'Programmes', detail: 'View programme schedules and sessions.' },
+  { to: '/find-church', icon: Church, title: 'Find an assembly', detail: 'Find a CCGM worship location.' },
 ]
 
 function AppRoutes() {
