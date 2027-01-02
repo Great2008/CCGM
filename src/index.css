@@ -407,3 +407,382 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
   .hero-ctas a { width: 100%; max-width: 280px; justify-content: center !important; }
 }
 
+
+
+/* ─────────────────────────────────────────────────────────────
+   CCG World native app foundation
+   Kept separate from the public website's navigation and footer.
+   ───────────────────────────────────────────────────────────── */
+.ccg-app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--off-white);
+  color: var(--text-dark);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.ccg-app-header {
+  position: sticky;
+  top: 0;
+  z-index: 800;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 20px;
+  background: var(--brand-deep);
+  color: white;
+  box-shadow: 0 2px 16px rgba(0,0,0,.14);
+}
+.ccg-app-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: white;
+  text-decoration: none;
+}
+.ccg-app-brand img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.ccg-app-brand span { display: grid; gap: 2px; }
+.ccg-app-brand strong { font-size: .98rem; line-height: 1.1; letter-spacing: -.01em; }
+.ccg-app-brand small { color: rgba(255,255,255,.66); font-size: .69rem; }
+.ccg-app-notifications {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px;
+  color: white;
+  text-decoration: none;
+  font-size: 1.35rem;
+}
+.ccg-app-main {
+  width: 100%;
+  max-width: 760px;
+  min-height: calc(100dvh - 132px);
+  margin: 0 auto;
+  padding: 22px 18px calc(112px + env(safe-area-inset-bottom, 0px));
+}
+.ccg-app-page { display: grid; gap: 24px; }
+.ccg-app-welcome {
+  padding: 8px 2px 2px;
+}
+.ccg-app-eyebrow {
+  margin: 0 0 8px;
+  color: var(--brand-mid);
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.ccg-app-welcome h1 {
+  margin: 0 0 9px;
+  color: var(--text-dark);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 7vw, 2.55rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.ccg-app-welcome > p:last-child {
+  max-width: 560px;
+  color: var(--text-mid);
+  font-size: .91rem;
+  line-height: 1.7;
+}
+.ccg-app-section { display: grid; gap: 14px; }
+.ccg-app-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ccg-app-section-heading h2,
+.ccg-app-feature-row h2 {
+  margin: 0;
+  color: var(--text-dark);
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  line-height: 1.2;
+}
+.ccg-app-section-heading a {
+  color: var(--brand-mid);
+  font-size: .78rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ccg-app-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.ccg-app-quick-card {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid rgba(22,101,52,.1);
+  border-radius: 17px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-dark);
+  text-decoration: none;
+}
+.ccg-app-quick-icon { font-size: 1.55rem; line-height: 1; }
+.ccg-app-quick-card strong { font-size: .86rem; line-height: 1.25; }
+.ccg-app-quick-card small { color: var(--text-light); font-size: .72rem; line-height: 1.45; }
+.ccg-app-feature-row {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--brand-deep), var(--brand-mid));
+  color: white;
+}
+.ccg-app-feature-row .ccg-app-eyebrow { color: var(--gold-light); }
+.ccg-app-feature-row h2 { color: white; }
+.ccg-app-feature-row p:not(.ccg-app-eyebrow) {
+  margin-top: 8px;
+  color: rgba(255,255,255,.72);
+  font-size: .82rem;
+  line-height: 1.6;
+}
+.ccg-app-primary-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: fit-content;
+  padding: 10px 15px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--brand-deep);
+  font-size: .78rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+.ccg-app-feature-list { display: grid; gap: 11px; }
+.ccg-app-feature-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 82px;
+  padding: 14px 15px;
+  border: 1px solid rgba(22,101,52,.1);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-dark);
+  text-decoration: none;
+}
+.ccg-app-feature-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  border-radius: 14px;
+  background: var(--brand-pale);
+  font-size: 1.35rem;
+}
+.ccg-app-feature-copy { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.ccg-app-feature-copy strong { font-size: .88rem; }
+.ccg-app-feature-copy small { color: var(--text-light); font-size: .74rem; line-height: 1.45; }
+.ccg-app-feature-arrow { color: var(--brand-mid); font-size: 1.2rem; }
+.ccg-app-tabbar {
+  position: fixed;
+  z-index: 850;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(22,101,52,.12);
+  background: var(--white);
+  box-shadow: 0 -5px 24px rgba(10,38,18,.08);
+}
+.ccg-app-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 52px;
+  border-radius: 12px;
+  color: var(--text-light);
+  font-size: .65rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ccg-app-tab-icon { font-size: 1.25rem; line-height: 1; }
+.ccg-app-tab.is-active {
+  background: var(--brand-pale);
+  color: var(--brand-mid);
+}
+.ccg-app-tab.is-active .ccg-app-tab-icon { transform: translateY(-1px); }
+
+@media (min-width: 700px) {
+  .ccg-app-main { padding-right: 28px; padding-left: 28px; }
+  .ccg-app-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .ccg-app-header { padding-right: 13px; padding-left: 13px; }
+  .ccg-app-main { padding-right: 13px; padding-left: 13px; }
+  .ccg-app-quick-card { padding: 13px; }
+  .ccg-app-tab { font-size: .6rem; }
+}
+
+/* A Moment a Day — mobile-first audio encouragement library */
+.amad-page { min-height: 100vh; background: var(--off-white); }
+.amad-hero { display: grid; justify-items: center; text-align: center; padding: 54px 20px 42px; color: white; background: linear-gradient(145deg, #082b16 0%, #166534 58%, #16a34a 100%); }
+.amad-eyebrow { color: #fcd34d; font-size: .67rem; font-weight: 900; letter-spacing: .17em; }
+.amad-mic { display: grid; place-items: center; width: 58px; height: 58px; margin: 18px 0 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 18px; background: rgba(255,255,255,.1); font-size: 1.8rem; }
+.amad-hero h1 { margin: 0; color: white; font-family: var(--font-display); font-size: clamp(2rem, 8vw, 3rem); line-height: 1.12; }
+.amad-hero > p { max-width: 440px; margin: 12px auto 0; color: rgba(255,255,255,.84); font-size: .92rem; line-height: 1.65; }
+.amad-hero-note { margin-top: 18px; color: #fcd34d; font-size: .72rem; font-weight: 700; }
+.amad-content { width: 100%; max-width: 720px; margin: 0 auto; padding: 28px 16px 56px; }
+.amad-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.amad-eyebrow-dark { color: var(--brand-mid); }
+.amad-heading h2 { margin-top: 5px; color: var(--text-dark); font-family: var(--font-display); font-size: 1.45rem; }
+.amad-count { color: var(--text-light); font-size: .72rem; white-space: nowrap; }
+.amad-filters { display: grid; grid-template-columns: 1fr; gap: 9px; margin-bottom: 18px; }
+.amad-filters input, .amad-filters select { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid rgba(22,101,52,.18); border-radius: 11px; background: var(--white); color: var(--text-dark); font: inherit; font-size: .84rem; }
+.amad-state { padding: 24px 12px; color: var(--text-light); text-align: center; font-size: .86rem; line-height: 1.6; }
+.amad-error { color: #b91c1c; }
+.amad-episodes { display: grid; gap: 13px; }
+.amad-episode { min-width: 0; padding: 17px; border: 1px solid rgba(22,101,52,.12); border-radius: 16px; background: var(--white); box-shadow: var(--shadow-sm); }
+.amad-episode-today { border-color: rgba(22,163,74,.35); box-shadow: 0 5px 20px rgba(22,101,52,.1); }
+.amad-episode-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.amad-episode-top time { color: var(--text-light); font-size: .72rem; font-weight: 700; }
+.amad-today-pill { padding: 4px 9px; border-radius: 20px; background: var(--gold); color: #392400; font-size: .61rem; font-weight: 900; }
+.amad-episode h3 { margin: 0 0 13px; color: var(--text-dark); font-family: var(--font-display); font-size: 1.1rem; line-height: 1.35; }
+.amad-episode audio { display: block; width: 100%; height: 42px; }
+.amad-audio-pending { padding: 10px 12px; border-radius: 9px; background: #fffbeb; color: #92400e; font-size: .76rem; line-height: 1.5; }
+.amad-episode-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.amad-episode-actions > button:first-child { padding: 7px 0; border: 0; background: transparent; color: var(--brand-mid); font-size: .78rem; font-weight: 800; cursor: pointer; }
+.amad-episode-actions .amad-duration { margin-left: auto; color: var(--text-light); font-size: .7rem; }
+.amad-script { margin-top: 14px; padding-top: 13px; border-top: 1px solid rgba(22,101,52,.12); color: var(--text-mid); font-size: .86rem; line-height: 1.8; white-space: pre-wrap; }
+@media (min-width: 560px) { .amad-filters { grid-template-columns: 1.3fr 1fr; } .amad-episode { padding: 20px; } }
+
+
+/* Native app: use the entire WebView viewport instead of a narrow website column. */
+html, body, #root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+.ccg-app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 0;
+}
+.ccg-app-header {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: calc(64px + env(safe-area-inset-top, 0px));
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+}
+.ccg-app-main {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px));
+}
+.ccg-app-tabbar {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.amad-page {
+  width: 100%;
+  min-height: 100%;
+}
+.amad-hero {
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 700px) {
+  .ccg-app-main { padding-right: 0; padding-left: 0; }
+}
+
+
+/* Native Bible reader: let scripture occupy the full app viewport, not a card. */
+.ccg-app-shell .bible-content-area {
+  width: 100%;
+  min-height: calc(100dvh - 64px);
+  padding: 0 0 calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.ccg-app-shell .bible-content-container {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.ccg-app-shell .bible-reader-grid {
+  width: 100%;
+  gap: 0 !important;
+  padding-top: 0 !important;
+}
+.ccg-app-shell .bible-reader-content {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100dvh - 150px) !important;
+  padding: 26px clamp(20px, 8vw, 68px) 110px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--cream) !important;
+}
+@media (max-width: 768px) {
+  .ccg-app-shell .bible-reader-content {
+    padding: 24px 20px 110px !important;
+  }
+}
+
+
+/* Bible reader: remove the website's centered hero/container spacing in the native app. */
+.ccg-app-shell .bible-hero {
+  width: 100%;
+  padding: 24px 0 0 !important;
+}
+.ccg-app-shell .bible-hero > .container {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 16px;
+}
+.ccg-app-shell .bible-content-container {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.ccg-app-shell .bible-reader-grid {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.ccg-app-shell .bible-reader-content {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+  .ccg-app-shell .bible-hero {
+    padding-top: 20px !important;
+  }
+  .ccg-app-shell .bible-reader-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

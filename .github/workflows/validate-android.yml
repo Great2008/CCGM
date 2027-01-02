@@ -1,0 +1,121 @@
+name: Validate CCG World Android signed update build
+
+on:
+  push:
+    branches:
+      - "blueprint/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web assets
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Add Android platform if needed
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+      - name: Prepare CCG World icon source
+        run: npm run assets:prepare
+
+      - name: Generate branded Android launcher and splash assets
+        run: npx capacitor-assets generate --android --assetPath assets --iconBackgroundColor '#00b250' --splashBackgroundColor '#00b250' --logoSplashScale 0.32
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Configure the existing Android signing identity
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing ${name}. Configure the original CCG World Android signing credentials in GitHub Actions secrets. A newly generated key cannot update an app signed with the previous key."
+              exit 1
+            fi
+          done
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ccg-world-upload.jks"
+          keytool -list -keystore "$RUNNER_TEMP/ccg-world-upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          path = Path("android/app/build.gradle")
+          text = path.read_text()
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+
+          """
+          if "signingConfigs {" not in text:
+              text = text.replace("    buildTypes {", signing + "    buildTypes {", 1)
+          build_types_marker = "    buildTypes {"
+          if build_types_marker not in text:
+              raise SystemExit("Could not find Android buildTypes block")
+          before, after = text.split(build_types_marker, 1)
+          release_marker = "        release {"
+          if release_marker not in after:
+              raise SystemExit("Could not find release build type")
+          release_prefix, release_suffix = after.split(release_marker, 1)
+          first_block, remaining = release_suffix.split("        }", 1)
+          if "signingConfig signingConfigs.release" not in first_block:
+              first_block = "\n            signingConfig signingConfigs.release" + first_block
+          text = before + build_types_marker + release_prefix + release_marker + first_block + "        }" + remaining
+          path.write_text(text)
+          PY
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/ccg-world-upload.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Assemble signed release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload signed release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccg-world-signed-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7

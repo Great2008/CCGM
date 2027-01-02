@@ -1,5 +1,5 @@
-// CCG World Service Worker v16 (mobile) — Full Offline PWA + Push Notifications + API Cache + Bundled BG Images + Bundled Bible
-const CACHE = 'ccgworld-v16'
+// CCG World Service Worker v17 (mobile) — Full Offline PWA + Push Notifications + API Cache + Bundled BG Images + Bundled Bible
+const CACHE = 'ccgworld-v17'
 const API_CACHE = 'ccgworld-api-v5'
 const BG_CACHE = 'ccgworld-bg-v1'  // Hero background images from Unsplash — cache-first, permanent
 
@@ -7,9 +7,9 @@ const PRECACHE = [
   '/', '/bible', '/hymnal', '/devotional',
   '/sermons', '/events', '/about', '/contact',
   '/gallery', '/blog', '/live', '/sabbath-school', '/timeline',
-  '/notifications', '/programme', '/meal-ticket', '/newsletter',
-  // Precache WebP logos for instant display
-  '/logo.webp', '/logo-sm.webp', '/logo-splash.webp',
+  '/notifications', '/programme', '/meal-ticket', '/newsletter', '/podcast',
+  // Precache the committed brand mark used by the app shell and splash.
+  '/logo.png',
   // Precache bundled hero background images — shipped with the app now
   // instead of fetched from Unsplash at runtime, so they're guaranteed
   // available from first launch, even fully offline.
@@ -119,8 +119,9 @@ self.addEventListener('fetch', e => {
                            url.pathname.includes('event_registrations') ||
                            url.pathname.includes('meal_checkins')
     const isNewsletters = url.pathname.includes('/newsletters')
+    const isPodcast = url.pathname.includes('/podcast_episodes')
 
-    if (isSabbath || isDevotional || isHymnal || isProgramme || isEvents || isNewsletters) {
+    if (isSabbath || isDevotional || isHymnal || isProgramme || isEvents || isNewsletters || isPodcast) {
       e.respondWith((async () => {
         const apiCache = await caches.open(API_CACHE)
         const cachedRes = await apiCache.match(request.url)

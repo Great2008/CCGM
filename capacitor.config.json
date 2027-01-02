@@ -28,8 +28,8 @@
       "fadeOutDuration": 0
     },
     "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#00b250"
+      "style": "LIGHT",
+      "backgroundColor": "#0a2612"
     },
     "PushNotifications": {
       "presentationOptions": ["badge", "sound", "alert"]

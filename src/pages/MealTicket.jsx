@@ -96,7 +96,7 @@ export default function MealTicket() {
         {status === 'ready' && (
           <div style={{ background: 'white', borderRadius: 20, padding: '32px 24px', boxShadow: 'var(--shadow-md, 0 10px 30px rgba(0,0,0,0.08))', border: '1.5px solid #e2e8f0' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
-              <picture><source srcSet="/logo-sm.webp" type="image/webp" /><img src="/logo.webp" alt="CCG World" width={44} height={44} /></picture>
+              <img src="/logo.png" alt="CCG World" width={44} height={44} style={{ objectFit: "contain" }} />
             </div>
             <div className="section-label" style={{ marginBottom: 6 }}>Meal Ticket</div>
             <h1 style={{ fontFamily: 'var(--font-display)', color: 'var(--brand-deep)', fontSize: '1.4rem', marginBottom: 4 }}>{event.title}</h1>

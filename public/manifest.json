@@ -20,6 +20,7 @@
   "shortcuts": [
     { "name": "Bible",      "url": "/bible",      "description": "Read the KJV Bible" },
     { "name": "Devotional", "url": "/devotional", "description": "Daily Devotional" },
+    { "name": "A Moment a Day", "url": "/podcast", "description": "Daily audio encouragement" },
     { "name": "Hymnal",     "url": "/hymnal",     "description": "Hymns & Worship" },
     { "name": "Timeline",   "url": "/timeline",   "description": "Community Timeline" }
   ]
