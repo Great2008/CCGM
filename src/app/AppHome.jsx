@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import DailyVerseBanner from '../components/DailyVerseBanner'
+import { BookOpen, Sunrise, Mic2, Music2, ClipboardList, ArrowRight } from 'lucide-react'
 
 const QUICK_LINKS = [
-  { to: '/bible', icon: '📖', title: 'Read the Bible', detail: 'Continue in the Word' },
-  { to: '/devotional', icon: '🌅', title: 'Daily devotional', detail: 'A moment for reflection' },
-  { to: '/podcast', icon: '🎙️', title: 'A Moment a Day', detail: 'Listen to daily encouragement' },
-  { to: '/hymnal', icon: '🎵', title: 'Hymnal', detail: 'Songs and sacred music' },
-  { to: '/sabbath-school', icon: '📝', title: 'Sabbath School', detail: 'Study this week’s lesson' },
+  { to: '/bible', icon: BookOpen, title: 'Read the Bible', detail: 'Continue in the Word' },
+  { to: '/devotional', icon: Sunrise, title: 'Daily devotional', detail: 'A moment for reflection' },
+  { to: '/podcast', icon: Mic2, title: 'A Moment a Day', detail: 'Listen to daily encouragement' },
+  { to: '/hymnal', icon: Music2, title: 'Hymnal', detail: 'Songs and sacred music' },
+  { to: '/sabbath-school', icon: ClipboardList, title: 'Sabbath School', detail: 'Study this week’s lesson' },
 ]
 
 export default function AppHome() {
@@ -35,7 +36,7 @@ export default function AppHome() {
         <div className="ccg-app-quick-grid">
           {QUICK_LINKS.map(item => (
             <Link to={item.to} className="ccg-app-quick-card" key={item.to}>
-              <span className="ccg-app-quick-icon" aria-hidden="true">{item.icon}</span>
+              <span className="ccg-app-quick-icon" aria-hidden="true"><item.icon size={25} strokeWidth={1.8} /></span>
               <strong>{item.title}</strong>
               <small>{item.detail}</small>
             </Link>
@@ -49,7 +50,7 @@ export default function AppHome() {
           <h2>Stay connected to the life of the church.</h2>
           <p>Find programmes, upcoming events, live services and opportunities to encourage one another.</p>
         </div>
-        <Link to="/fellowship" className="ccg-app-primary-link">Explore Fellowship <span aria-hidden="true">→</span></Link>
+        <Link to="/fellowship" className="ccg-app-primary-link">Explore Fellowship <ArrowRight size={17} aria-hidden="true" /></Link>
       </section>
     </div>
   )
